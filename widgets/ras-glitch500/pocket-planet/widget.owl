@@ -2,7 +2,7 @@ widget "pocket planet" {
   meta {
     owl: 22
     description: "The solar system in your pocket: Mercury to Pluto, each a turning textured world. Drag to spin one, tap to travel to the next"
-    version: "2.0.1"
+    version: "2.0.2"
     license: "MIT"
     category: "fun"
   }
@@ -37,7 +37,7 @@ widget "pocket planet" {
     },
     {
       name: "VENUS",
-      sub: "sulphur clouds · no moons",
+      sub: "cloudy world · no moons",
       tex: venus,
       glow: yellow,
       tilt: [12, 4],
@@ -85,7 +85,7 @@ widget "pocket planet" {
     },
     {
       name: "SATURN",
-      sub: "ringed giant · moon Titan",
+      sub: "gas giant · moon Titan",
       tex: saturn,
       glow: yellow,
       tilt: [22, 6],
@@ -118,7 +118,7 @@ widget "pocket planet" {
     },
     {
       name: "PLUTO",
-      sub: "dwarf planet · moon Charon",
+      sub: "dwarf · moon Charon",
       tex: pluto,
       glow: purple,
       tilt: [24, 14],
@@ -299,7 +299,7 @@ widget "pocket planet" {
       text("${pad(planet + 1, 2, "0")} / ${pad(len(planets), 2, "0")}", width - 16 * u, 19 * u, size: 9 * u, bold: true, letterSpacing: 1.4 * u, align: end, color: alpha(foreground, 0.5))
 
       text(p.name, 16 * u, height - 46 * u, size: 27 * u, bold: true, letterSpacing: 3 * u, color: foreground)
-      text(p.sub, 16 * u, height - 25 * u, size: 10 * u, letterSpacing: 0.6 * u, color: alpha(foreground, 0.72))
+      text(p.sub, 16 * u, height - 25 * u, size: 9 * u, letterSpacing: 0.4 * u, color: alpha(foreground, 0.72))
 
       for i in range(len(planets)) {
         let on = i == planet % len(planets)
