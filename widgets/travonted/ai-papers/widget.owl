@@ -1,13 +1,13 @@
-widget "arxiv" {
+widget "ai papers" {
   size: 6x4
   minSize: 3x3
-  meta { description: "Latest arXiv papers in AI/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), including cross-listed papers. Tap for the full list with abstracts and PDF links"; version: "1.0"; license: "MIT"; category: "news"; owl: 17 }
+  meta { description: "Latest arXiv papers in AI/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), including cross-listed papers. Tap for the full list with abstracts and PDF links"; version: "1.0.1"; license: "MIT"; category: "news"; owl: 17 }
 
   requires { pacman: ["python"] }
 
   strings {
     en {
-      title: "arXiv · AI/ML"
+      title: "AI/ML papers"
       unreachable: "couldn't reach arXiv"
       tapRetry: "tap to try again"
       tapAll: k => "tap for all ${k} papers ↗"
