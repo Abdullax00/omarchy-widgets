@@ -328,6 +328,14 @@
         "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 14 looks across five landscapes."
       }
     },
+    "bauliere/orbita": {
+      "name": "órbita",
+      "description": "Haz girar Saturno, mira auroras en la Tierra o visita los Pilares de la Creación. Cada día una vista nueva: 25 destinos, 12 cielos, una bitácora y accesos a tu reloj, clima y calendario.",
+      "source": {
+        "name": "Orbita",
+        "description": "Spin Saturn, watch auroras on Earth or visit the Pillars of Creation. Discover a new view each day with 25 destinations, 12 skies, a logbook and shortcuts to your clock, weather and calendar."
+      }
+    },
     "bauliere/surco": {
       "name": "Surco",
       "description": "Cada canción de Spotify tiene su propio vinilo. Mira cómo se levanta el brazo y entra un disco nuevo. Combina el tocadiscos con la portada o con tu tema.",
@@ -4900,6 +4908,14 @@
     }
   },
   "faces": {
+    "adamsite2/baby-tracker": {
+      "name": "desarrollo del bebé",
+      "description": "Seguimiento del desarrollo infantil (0-6 años) basado en evidencia, con hitos de la OMS y los CDC, actividades diarias, guía de alimentación y señales de alerta pediátricas.",
+      "source": {
+        "name": "Baby Development",
+        "description": "Evidence-based child development tracker (0-6 years) with WHO/CDC milestones, daily activities, feeding guide, and pediatric red flags."
+      }
+    },
     "agayev033/agent-deck": {
       "name": "panel de agentes",
       "description": "Un centro en la pantalla de inicio para gestionar agentes de IA y sus procesos, con accesos a las apps de IA recientes.",

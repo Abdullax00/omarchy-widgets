@@ -328,6 +328,14 @@
         "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 14 looks across five landscapes."
       }
     },
+    "bauliere/orbita": {
+      "name": "orbita",
+      "description": "Drehe Saturn, sieh Polarlichter auf der Erde oder besuche die Säulen der Schöpfung. Jeden Tag eine neue Ansicht: 25 Ziele, 12 Himmel, ein Logbuch und Kürzel zu Uhr, Wetter und Kalender.",
+      "source": {
+        "name": "Orbita",
+        "description": "Spin Saturn, watch auroras on Earth or visit the Pillars of Creation. Discover a new view each day with 25 destinations, 12 skies, a logbook and shortcuts to your clock, weather and calendar."
+      }
+    },
     "bauliere/surco": {
       "name": "Surco",
       "description": "Jeder Spotify-Titel bekommt seine eigene Platte. Der Tonarm hebt sich, eine neue Platte gleitet herein. Der Plattenspieler passt sich dem Cover oder deinem Theme an.",
@@ -4900,6 +4908,14 @@
     }
   },
   "faces": {
+    "adamsite2/baby-tracker": {
+      "name": "babyentwicklung",
+      "description": "Faktenbasierter Entwicklungstracker für Kinder (0–6 Jahre) mit Meilensteinen nach WHO/CDC, täglichen Aktivitäten, Ernährungsratgeber und Warnzeichen für den Kinderarzt.",
+      "source": {
+        "name": "Baby Development",
+        "description": "Evidence-based child development tracker (0-6 years) with WHO/CDC milestones, daily activities, feeding guide, and pediatric red flags."
+      }
+    },
     "agayev033/agent-deck": {
       "name": "agent-deck",
       "description": "Eine Startseite zum Verwalten von KI-Agenten und ihren Prozessen, mit Verknüpfungen zu zuletzt genutzten KI-Apps.",
@@ -4962,6 +4978,14 @@
       "source": {
         "name": "phosphor deck",
         "description": "Calendar, Gmail, Claude Code and OpenCode sessions, phone gauges and a terminal on a glowing wrist-computer CRT with tabs."
+      }
+    },
+    "caikgit577/latin-ascii-wallpaper": {
+      "name": "latino-ascii-hintergrund",
+      "description": "Spanisches ASCII-Face für die Latino-Community: 3D-Drehung, Matrix-Regen, Schwarm, fünf Paletten, Uhr, News und eigene Fotogalerie. Passe Bilder und RSS mit deinem Agenten an.",
+      "source": {
+        "name": "latin ascii wallpaper",
+        "description": "Spanish ASCII face for the Latin community: 3D spin, Matrix rain, swarm, five palettes, clock, news and an editable photo gallery. Remix images and RSS with your agent."
       }
     },
     "codercat346/hex-nest": {

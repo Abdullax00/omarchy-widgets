@@ -328,6 +328,14 @@
         "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 14 looks across five landscapes."
       }
     },
+    "bauliere/orbita": {
+      "name": "星轨",
+      "description": "转动土星，观赏地球极光，或造访创生之柱。每天一处新景观：25 个目的地、12 种星空、观测日志，以及时钟、天气和日历的快捷方式。",
+      "source": {
+        "name": "Orbita",
+        "description": "Spin Saturn, watch auroras on Earth or visit the Pillars of Creation. Discover a new view each day with 25 destinations, 12 skies, a logbook and shortcuts to your clock, weather and calendar."
+      }
+    },
     "bauliere/surco": {
       "name": "Surco",
       "description": "每首 Spotify 歌曲都有自己的黑胶唱片。看唱臂抬起、新唱片滑入，唱机配色可随专辑封面或你的主题变化。",
@@ -4900,6 +4908,14 @@
     }
   },
   "faces": {
+    "adamsite2/baby-tracker": {
+      "name": "宝宝发育",
+      "description": "有据可依的儿童发育记录（0–6 岁）：WHO/CDC 发育里程碑、每日活动、喂养指南和需要就医的警示信号。",
+      "source": {
+        "name": "Baby Development",
+        "description": "Evidence-based child development tracker (0-6 years) with WHO/CDC milestones, daily activities, feeding guide, and pediatric red flags."
+      }
+    },
     "agayev033/agent-deck": {
       "name": "智能体面板",
       "description": "在主屏幕上管理 AI 智能体及其进程的中心，附带最近使用的 AI 应用快捷方式。",
@@ -4962,6 +4978,14 @@
       "source": {
         "name": "phosphor deck",
         "description": "Calendar, Gmail, Claude Code and OpenCode sessions, phone gauges and a terminal on a glowing wrist-computer CRT with tabs."
+      }
+    },
+    "caikgit577/latin-ascii-wallpaper": {
+      "name": "拉美 ascii 壁纸",
+      "description": "面向拉美社区的西班牙语 ASCII 桌面：3D 旋转、黑客帝国字符雨、粒子群、五种配色、时钟、新闻和可编辑的相册。可让你的智能体更换图片和 RSS。",
+      "source": {
+        "name": "latin ascii wallpaper",
+        "description": "Spanish ASCII face for the Latin community: 3D spin, Matrix rain, swarm, five palettes, clock, news and an editable photo gallery. Remix images and RSS with your agent."
       }
     },
     "codercat346/hex-nest": {

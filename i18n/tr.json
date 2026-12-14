@@ -328,6 +328,14 @@
         "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 14 looks across five landscapes."
       }
     },
+    "bauliere/orbita": {
+      "name": "orbita",
+      "description": "Satürn'ü döndür, Dünya'da auroraları izle ya da Yaratılış Sütunları'nı ziyaret et. Her gün yeni bir manzara: 25 durak, 12 gökyüzü, seyir defteri ve saat, hava, takvim kısayolları.",
+      "source": {
+        "name": "Orbita",
+        "description": "Spin Saturn, watch auroras on Earth or visit the Pillars of Creation. Discover a new view each day with 25 destinations, 12 skies, a logbook and shortcuts to your clock, weather and calendar."
+      }
+    },
     "bauliere/surco": {
       "name": "Surco",
       "description": "Her Spotify parçasının kendi plağı var. Kolun kalkışını ve yeni plağın gelişini izle. Pikabı albüm kapağına ya da temana uydur.",
@@ -4900,6 +4908,14 @@
     }
   },
   "faces": {
+    "adamsite2/baby-tracker": {
+      "name": "bebek gelişimi",
+      "description": "Kanıta dayalı çocuk gelişimi takibi (0-6 yaş): WHO/CDC gelişim basamakları, günlük etkinlikler, beslenme rehberi ve çocuk doktoruna danışılacak uyarı işaretleri.",
+      "source": {
+        "name": "Baby Development",
+        "description": "Evidence-based child development tracker (0-6 years) with WHO/CDC milestones, daily activities, feeding guide, and pediatric red flags."
+      }
+    },
     "agayev033/agent-deck": {
       "name": "ajan paneli",
       "description": "Yapay zekâ ajanlarını ve süreçlerini yönetmek için bir ana ekran merkezi; son kullanılan yapay zekâ uygulamalarına kısayollarla.",
@@ -4962,6 +4978,14 @@
       "source": {
         "name": "phosphor deck",
         "description": "Calendar, Gmail, Claude Code and OpenCode sessions, phone gauges and a terminal on a glowing wrist-computer CRT with tabs."
+      }
+    },
+    "caikgit577/latin-ascii-wallpaper": {
+      "name": "latin ascii duvar kâğıdı",
+      "description": "Latin topluluğu için İspanyolca ASCII yüz: 3B dönüş, Matrix yağmuru, sürü, beş palet, saat, haberler ve düzenlenebilir fotoğraf galerisi. Görselleri ve RSS'i ajanınla değiştir.",
+      "source": {
+        "name": "latin ascii wallpaper",
+        "description": "Spanish ASCII face for the Latin community: 3D spin, Matrix rain, swarm, five palettes, clock, news and an editable photo gallery. Remix images and RSS with your agent."
       }
     },
     "codercat346/hex-nest": {

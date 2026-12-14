@@ -328,6 +328,14 @@
         "description": "A pocket snow leopard who remembers your visits and favorite meals locally. Pet, play and collect 14 looks across five landscapes."
       }
     },
+    "bauliere/orbita": {
+      "name": "orbita",
+      "description": "Putar Saturnus, lihat aurora di Bumi, atau kunjungi Pilar Penciptaan. Pemandangan baru tiap hari: 25 tujuan, 12 langit, buku catatan, serta pintasan ke jam, cuaca, dan kalender.",
+      "source": {
+        "name": "Orbita",
+        "description": "Spin Saturn, watch auroras on Earth or visit the Pillars of Creation. Discover a new view each day with 25 destinations, 12 skies, a logbook and shortcuts to your clock, weather and calendar."
+      }
+    },
     "bauliere/surco": {
       "name": "Surco",
       "description": "Setiap lagu Spotify punya piringan hitamnya sendiri. Lihat lengan terangkat dan piringan baru masuk. Sesuaikan pemutarnya dengan sampul album atau temamu.",
@@ -4900,6 +4908,14 @@
     }
   },
   "faces": {
+    "adamsite2/baby-tracker": {
+      "name": "perkembangan bayi",
+      "description": "Pelacak perkembangan anak (0-6 tahun) berbasis bukti dengan tonggak WHO/CDC, aktivitas harian, panduan makan, dan tanda bahaya untuk dokter anak.",
+      "source": {
+        "name": "Baby Development",
+        "description": "Evidence-based child development tracker (0-6 years) with WHO/CDC milestones, daily activities, feeding guide, and pediatric red flags."
+      }
+    },
     "agayev033/agent-deck": {
       "name": "dek agen",
       "description": "Pusat di layar utama untuk mengelola agen AI dan prosesnya, dengan pintasan ke aplikasi AI terbaru.",
@@ -4962,6 +4978,14 @@
       "source": {
         "name": "phosphor deck",
         "description": "Calendar, Gmail, Claude Code and OpenCode sessions, phone gauges and a terminal on a glowing wrist-computer CRT with tabs."
+      }
+    },
+    "caikgit577/latin-ascii-wallpaper": {
+      "name": "wallpaper ascii latin",
+      "description": "Face ASCII berbahasa Spanyol untuk komunitas Latin: putaran 3D, hujan Matrix, kawanan, lima palet, jam, berita, dan galeri foto yang bisa diubah. Ganti gambar dan RSS dengan agenmu.",
+      "source": {
+        "name": "latin ascii wallpaper",
+        "description": "Spanish ASCII face for the Latin community: 3D spin, Matrix rain, swarm, five palettes, clock, news and an editable photo gallery. Remix images and RSS with your agent."
       }
     },
     "codercat346/hex-nest": {
