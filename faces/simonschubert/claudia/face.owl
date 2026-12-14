@@ -9,7 +9,7 @@ face "claudia" {
   meta {
     owl: 18
     description: "Claudia on a night street, full screen: the time on split-flap cells, your day, the weather on a tag, an app and agent prompt, and your notifications on a second page"
-    version: "1.0"
+    version: "1.1"
     license: "MIT"
     category: "fun"
   }
@@ -17,6 +17,7 @@ face "claudia" {
   background: "#0A0B0D"
   padding: 0
   edge: true
+  statusBar: false
 
   source now = clock every 1m
   source beat = clock every 1s
@@ -201,7 +202,7 @@ face "claudia" {
     clip(0, 0, P, height) { image(photo, ox, oy, imgW, imgH) }
     if wide { rect(L - 90, 0, 91, height, fill: linear(L - 90, 0, L, 0, [alpha("#0A0B0D", 0), "#0A0B0D"])) }
 
-    // Shade at the top for the status bar and the labels, and a deeper one at the foot for the board.
+    // Shade at the top for the labels, and a deeper one at the foot for the board.
     rect(0, 0, width, top + 80, fill: linear(0, 0, 0, top + 80, [alpha("#000000", 0.5), alpha("#000000", 0)]))
     rect(0, height * 0.55, width, height * 0.45, fill: linear(0, height * 0.55, 0, height, [alpha("#000000", 0), alpha("#000000", 0.45), alpha("#000000", 0.85)]))
 
