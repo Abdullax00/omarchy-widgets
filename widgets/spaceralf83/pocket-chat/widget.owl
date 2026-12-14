@@ -1,7 +1,7 @@
-widget "mistral" {
+widget "pocket chat" {
   meta {
-    description: "Chat with Mistral from your home screen: voice input, images, markdown answers with collapsible reasoning, model picker and live usage bars."
-    version: "1.0"
+    description: "Chat with Mistral from your home screen: voice input, images, markdown answers with collapsible reasoning, a model picker and live usage bars. Needs your own API key."
+    version: "1.1"
     license: "MIT"
     category: "productivity"
     owl: 24
@@ -10,6 +10,49 @@ widget "mistral" {
   order: 40
   size: 3x2
   minSize: 2x2
+
+  strings {
+    en {
+      error: (code, err) => "error ${code}: ${err}"
+      describe: "Describe this picture."
+      thinks: "thinks"; pictures: "pictures"
+      noKey: "no api key"; thinking: "…thinking"; ready: "ready"
+      tokens: (used, left) => "tokens: ${used} used · ${left} left"
+      tokensOf: (used, all, left) => "tokens ${used} / ${all} · ${left} left"
+      sure: "really?"; new: "＋ new"
+      resetIn: t => "resets in ${t}"
+      of: (a, b) => "${a} of ${b}"
+      history: n => "history · ${n} readings"
+      changeKey: "key ✓ change"
+      keyHint: "Enter your Mistral API key under ⚙. It's kept encrypted on the phone, not in an environment variable and not in this file."
+      start: "Tap 🎤 or ask something below…"
+      you: "you"
+      hideThoughts: "🧠 reasoning ▾ hide"; showThoughts: "🧠 reasoning ▸ show"
+      answering: "mistral is answering…"
+      message: "message mistral…"
+      pick: "📁 pick"; noPictures: "no pictures in ~/Downloads"
+    }
+    de {
+      error: (code, err) => "Fehler ${code}: ${err}"
+      describe: "Beschreibe dieses Bild."
+      thinks: "denkt"; pictures: "bilder"
+      noKey: "kein api key"; thinking: "…denkt"; ready: "bereit"
+      tokens: (used, left) => "tokens: ${used} verbraucht · ${left} frei"
+      tokensOf: (used, all, left) => "tokens ${used} / ${all} · frei ${left}"
+      sure: "wirklich?"; new: "＋ neu"
+      resetIn: t => "reset in ${t}"
+      of: (a, b) => "${a} von ${b}"
+      history: n => "verlauf · ${n} messungen"
+      changeKey: "key ✓ ändern"
+      keyHint: "Über ⚙ den Mistral API Key eingeben. Er wird verschlüsselt auf dem Telefon gespeichert, nicht in einer Umgebungsvariable und nicht in dieser Datei."
+      start: "🎤 drücken oder unten eine Frage stellen…"
+      you: "du"
+      hideThoughts: "🧠 Denkprozess ▾ ausblenden"; showThoughts: "🧠 Denkprozess ▸ anzeigen"
+      answering: "mistral antwortet…"
+      message: "nachricht an mistral…"
+      pick: "📁 wählen"; noPictures: "keine Bilder in ~/Downloads"
+    }
+  }
 
   // Mistral API key as a `secret`: kept encrypted on the phone, never in this file and
   // never in an environment variable (vibe-cli's own subscription uses MISTRAL_API_KEY).
@@ -26,10 +69,8 @@ widget "mistral" {
   state showSettings = false
   state modelMenu = false
   state confirmNew = false
+  state picking = false                 // the row of pictures is open; only then is ~/Downloads read
   state expanded = {}                   // which messages' reasoning is open, by index
-
-  // Official Mistral "M" logo (simple-icons, brand color #FA520F), embedded so the widget stays one self-contained file.
-  asset logo = base64"PHN2ZyBmaWxsPSIjRkE1MjBGIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+TWlzdHJhbCBBSTwvdGl0bGU+PHBhdGggZD0iTTE3LjE0MyAzLjQyOXYzLjQyOGgtMy40Mjl2My40MjloLTMuNDI4VjYuODU3SDYuODU3VjMuNDNIMy40M3YxMy43MTRIMHYzLjQyOGgxMC4yODZ2LTMuNDI4SDYuODU3di0zLjQyOWgzLjQyOXYzLjQyOWgzLjQyOXYtMy40MjloMy40Mjh2My40MjloLTMuNDI4djMuNDI4SDI0di0zLjQyOGgtMy40M1YzLjQyOXoiLz48L3N2Zz4="
 
   source now = clock every 1m
   source said = android.speech
@@ -37,7 +78,7 @@ widget "mistral" {
   source bill = http(key == null ? null : "https://api.mistral.ai/v1/billing/budget", {Authorization: "Bearer ${key}"}) every 5m timeout 15s json status
   source sub = http(key == null ? null : "https://api.mistral.ai/v1/billing/subscription", {Authorization: "Bearer ${key}"}) every 30m timeout 15s json status
   // Newest images in ~/Downloads (shared to Linux from another app, or picked with `omalauncher pick`).
-  source imgs = cmd("""
+  source imgs = cmd(!picking ? null : """
     out=$(find ~/Downloads -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) -printf '%T@\t%f\t%p\n' 2>/dev/null | sort -rn | head -12 | awk -F'\t' '{printf "{\"path\":\"%s\",\"name\":\"%s\"},", $3, $2}' | sed 's/,$//')
     if [ -z "$out" ]; then echo '[]'; else echo "[$out]"; fi
   """) every 10s json optional
@@ -50,9 +91,9 @@ widget "mistral" {
     {id: "mistral-large-latest", name: "mistral large"},
     {id: "mistral-medium-latest", name: "mistral medium"},
     {id: "mistral-small-latest", name: "mistral small"},
-    {id: "magistral-medium-latest", name: "magistral medium · denkt"},
-    {id: "magistral-small-latest", name: "magistral small · denkt"},
-    {id: "pixtral-large-latest", name: "pixtral large · bilder"}
+    {id: "magistral-medium-latest", name: "magistral medium · ${str.thinks}"},
+    {id: "magistral-small-latest", name: "magistral small · ${str.thinks}"},
+    {id: "pixtral-large-latest", name: "pixtral large · ${str.pictures}"}
   ]
   let modelLabel = find(models, m => m.id == model).name ?? model
   // Usage metric from /v1/billing/budget: vibe_budget and api_budget, each with
@@ -109,7 +150,7 @@ widget "mistral" {
       used = used + (value.out.usage.total_tokens ?? 0)
       problem = ""
     } else {
-      problem = "Fehler ${value.code}: ${value.err ?? ""}"
+      problem = str.error(value.code, value.err ?? "")
     }
     if len(messages) > 60 { messages = drop(messages, len(messages) - 60) }
   }
@@ -122,7 +163,7 @@ widget "mistral" {
       let name = last(split(pendingImg, "/"))
       messages = messages + [{role: "user", content: "📷 ${name}", time: now}]
       let apiText = messages.map(m => {role: m.role, content: m.content})
-      let apiMsgs = set(apiText, len(apiText) - 1, {role: "user", content: [{type: "text", text: "Beschreibe dieses Bild."}, {type: "image_url", image_url: {url: "data:${mime};base64,${b64}"}}]})
+      let apiMsgs = set(apiText, len(apiText) - 1, {role: "user", content: [{type: "text", text: str.describe}, {type: "image_url", image_url: {url: "data:${mime};base64,${b64}"}}]})
       busy = true
       problem = ""
       answer = post(apiUrl, {model: model, messages: apiMsgs, max_tokens: 1024}, {Authorization: "Bearer ${key}", "Content-Type": "application/json"})
@@ -131,32 +172,31 @@ widget "mistral" {
     }
   }
 
-  onTap: screen()
+  onTap: { picking = false; screen() }
 
   Column {
     gap: 4
     Row {
       gap: 6
       align: center
-      Image { src: logo; size: 20 }
-      Text { text: "mistral"; style: muted; weight: 1; maxLines: 1 }
-      Text { text: key == null ? "kein api key" : busy ? "…denkt" : "bereit"; style: small; color: key == null ? red : accent }
+      Text { text: "pocket chat"; style: muted; weight: 1; maxLines: 1 }
+      Text { text: key == null ? str.noKey : busy ? str.thinking : str.ready; style: small; color: key == null ? red : accent }
     }
     Row {
       gap: 6
       Button {
         text: "🎤"
         weight: 1
-        onTap: { speech("start"); screen() }
+        onTap: { picking = false; speech("start"); screen() }
       }
       Button {
         text: "🖼"
         weight: 1
-        onTap: screen()
+        onTap: { picking = true; screen() }
       }
     }
     Text {
-      text: "tokens: ${fmtNum(used, {compact: true})} verbraucht · ${fmtNum(remaining, {compact: true})} frei"
+      text: str.tokens(fmtNum(used, {compact: true}), fmtNum(remaining, {compact: true}))
       style: small
       color: muted
     }
@@ -173,22 +213,21 @@ widget "mistral" {
   }
 
   screen {
-    title: "mistral"
+    title: "pocket chat"
     Column {
       padding: 12
       gap: 8
       Row {
         gap: 8
         align: center
-        Image { src: logo; size: 18 }
         Text {
-          text: "tokens ${fmtNum(used, {compact: true})} / ${fmtNum(budget, {compact: true})} · frei ${fmtNum(remaining, {compact: true})}"
+          text: str.tokensOf(fmtNum(used, {compact: true}), fmtNum(budget, {compact: true}), fmtNum(remaining, {compact: true}))
           style: small
           color: muted
           weight: 1
         }
         Text {
-          text: confirmNew ? "wirklich?" : "＋ neu"
+          text: confirmNew ? str.sure : str.new
           style: small
           color: confirmNew ? red : muted
           onTap: {
@@ -214,12 +253,12 @@ widget "mistral" {
               gap: 6
               align: center
               Text { text: "api budget${plan != "" ? " · ${plan}" : ""}"; style: small; color: muted; weight: 1 }
-              if resetA != null { Text { text: "reset in ${fmtDuration(max(resetA - now, 0))}"; style: small; color: muted } }
+              if resetA != null { Text { text: str.resetIn(fmtDuration(max(resetA - now, 0))); style: small; color: muted } }
               Text { text: "${round(apct ?? 0)}%"; style: small; bold: true; color: (apct ?? 0) >= 90 ? red : foreground }
             }
             Progress { value: apct ?? 0; max: 100; color: (apct ?? 0) >= 90 ? red : accent; track: alpha(foreground, 0.15) }
             if ab.initial_budget != null {
-              Text { text: "${curA}${fixed(spentA ?? 0, 2)} von ${curA}${fixed(num(ab.initial_budget, 0), 0)}"; style: small; color: muted }
+              Text { text: str.of("${curA}${fixed(spentA ?? 0, 2)}", "${curA}${fixed(num(ab.initial_budget, 0), 0)}"); style: small; color: muted }
             }
           }
           if vb != null {
@@ -232,7 +271,7 @@ widget "mistral" {
             Progress { value: vpct ?? 0; max: 100; color: (vpct ?? 0) >= 90 ? red : accent; track: alpha(foreground, 0.15) }
           }
           if len(hist) > 1 {
-            Text { text: "verlauf · ${len(hist)} messungen"; style: small; color: muted }
+            Text { text: str.history(len(hist)); style: small; color: muted }
             Row {
               height: 28
               gap: 2
@@ -253,7 +292,7 @@ widget "mistral" {
           Row {
             gap: 8
             align: center
-            Text { text: "key ✓ ändern"; style: small; color: accent; onTap: key = null }
+            Text { text: str.changeKey; style: small; color: accent; onTap: key = null }
             Box {
               weight: 1
               Row {
@@ -290,7 +329,7 @@ widget "mistral" {
       if problem != "" { Text { text: problem; color: red; style: small } }
       if key == null {
         Text {
-          text: "Über ⚙ den Mistral API Key eingeben. Er wird verschlüsselt auf dem Telefon gespeichert — nicht in einer Umgebungsvariable (vibe-cli) und nicht in dieser Datei."
+          text: str.keyHint
           color: muted
           style: small
         }
@@ -300,12 +339,12 @@ widget "mistral" {
           weight: 1
           gap: 8
           onPull: refresh()
-          if len(messages) == 0 && !busy { Text { text: "🎤 drücken oder unten eine Frage stellen…"; color: muted } }
+          if len(messages) == 0 && !busy { Text { text: str.start; color: muted } }
           for m, i in shown {
             Column {
               gap: 2
               Text {
-                text: m.role == "user" ? "du · ${fmtTime(m.time, "HH:mm")}" : "mistral · ${fmtTime(m.time, "HH:mm")}"
+                text: m.role == "user" ? "${str.you} · ${fmtTime(m.time, "HH:mm")}" : "mistral · ${fmtTime(m.time, "HH:mm")}"
                 style: label
                 color: m.role == "user" ? accent : muted
               }
@@ -373,7 +412,7 @@ widget "mistral" {
                 Column {
                   gap: 2
                   Text {
-                    text: get(expanded, "${i}", false) ? "🧠 Denkprozess ▾ ausblenden" : "🧠 Denkprozess ▸ anzeigen"
+                    text: get(expanded, "${i}", false) ? str.hideThoughts : str.showThoughts
                     style: small
                     color: accent
                     onTap: expanded = set(expanded, "${i}", !get(expanded, "${i}", false))
@@ -385,7 +424,7 @@ widget "mistral" {
               }
             }
           }
-          if busy { Text { text: "mistral antwortet…"; color: muted; style: small } }
+          if busy { Text { text: str.answering; color: muted; style: small } }
         }
         Row {
           gap: 8
@@ -394,7 +433,7 @@ widget "mistral" {
           Input {
             weight: 1
             lines: 3
-            placeholder: "nachricht an mistral…"
+            placeholder: str.message
             clear: true
             onSubmit: {
               if value != "" && key != null && !busy {
@@ -409,12 +448,13 @@ widget "mistral" {
         Row {
           gap: 8
           align: center
-          Button { text: "📁 wählen"; onTap: terminal("omalauncher pick") }
-          Row {
+          Button { text: "🖼"; onTap: picking = !picking }
+          if picking { Button { text: str.pick; onTap: terminal("omalauncher pick") } }
+          if picking { Row {
             scroll: true
             gap: 6
             weight: 1
-            if len(images) == 0 { Text { text: "keine Bilder in ~/Downloads"; style: small; color: muted } }
+            if imgs != null && len(images) == 0 { Text { text: str.noPictures; style: small; color: muted } }
             for img in images {
               Image {
                 src: img.path
@@ -423,12 +463,13 @@ widget "mistral" {
                 onTap: {
                   if !busy && key != null {
                     pendingImg = img.path
+                    picking = false
                     imgB64 = run("f=${sh(img.path)}; if command -v magick >/dev/null 2>&1; then echo image/jpeg; magick \"$f\" -auto-orient -resize '1024x1024>' -quality 82 jpg:- 2>/dev/null | base64 -w0; elif command -v convert >/dev/null 2>&1; then echo image/jpeg; convert \"$f\" -auto-orient -resize '1024x1024>' -quality 82 jpg:- 2>/dev/null | base64 -w0; else case \"$f\" in *.png) echo image/png;; *.webp) echo image/webp;; *.gif) echo image/gif;; *) echo image/jpeg;; esac; base64 -w0 \"$f\"; fi")
                   }
                 }
               }
             }
-          }
+          } }
         }
       }
     }
