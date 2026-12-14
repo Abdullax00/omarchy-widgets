@@ -95,7 +95,7 @@ for (const f of args) {
       const s = program.screen ? inst.render(true) : null
       p.nodes = t.children.concat(s ? s.children : [])
       return seen([t, s, inst.frameRate(), canvases(p.nodes, []).map(n => n.draw(280, 200)), inst.values, inst.sampled, inst.readsTime,
-        Object.keys(inst.renderReads || {}).sort(), inst.sources().map(x => [x.arg(), x.headers()])])
+        [...new Set(inst.renderReads)].sort(), inst.sources().map(x => [x.arg(), x.headers()])])
     })
     const logs = pair.map(p => seen(p.log.splice(0)))
     if (out[0] === out[1] && logs[0] === logs[1]) return true

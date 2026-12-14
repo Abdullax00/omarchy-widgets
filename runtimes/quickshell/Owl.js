@@ -405,13 +405,19 @@ function lex(src, start, end) {
 
   function add(t) { out.push(t); nl = false }
 
+  // Qt's engine makes an object of each charAt and each `+=` of one, and a file can be a megabyte of pictures:
+  // read a character at a time, its strings left hundreds of megabytes for the garbage collector, whose runs then
+  // stalled the widget's frames. So what's scanned is read as codes, and taken out in one piece.
   function skipSpace() {
     while (i < stop) {
-      var c = src.charAt(i)
-      if (c === "\n") { nl = true; i++ }
-      else if (isSpace(c)) i++
-      else if (src.substr(i, 2) === "//") { while (i < stop && src.charAt(i) !== "\n") i++ }
-      else if (src.substr(i, 2) === "/*") {
+      var c = src.charCodeAt(i)
+      if (c === 10) { nl = true; i++ }
+      else if (c === 32 || (c >= 9 && c <= 13) || c === 160) i++
+      else if (c !== 47) return
+      else if (src.charCodeAt(i + 1) === 47) {
+        var end = src.indexOf("\n", i)
+        i = end < 0 || end > stop ? stop : end
+      } else if (src.charCodeAt(i + 1) === 42) {
         var close = src.indexOf("*/", i + 2)
         if (close < 0 || close >= stop) throw new CompileError("unterminated comment", i)
         if (src.slice(i, close).indexOf("\n") >= 0) nl = true
@@ -491,9 +497,34 @@ function lex(src, start, end) {
     throw new CompileError("unterminated ${", from - 2)
   }
 
+  // The text up to the next of the characters given by their codes, which it moves to.
+  function plain(a, b, c, d) {
+    var from = i
+    while (i < stop) {
+      var k = src.charCodeAt(i)
+      if (k === a || k === b || k === c || k === d) break
+      i++
+    }
+    return src.slice(from, i)
+  }
+
+  // A string's text from i to its closing quote, or null when there's more to it than plain text.
+  function plainString(quote) {
+    var close = src.indexOf(quote, i)
+    if (close < 0 || close >= stop) return null
+    var body = src.slice(i, close)
+    return body.indexOf("\\") >= 0 || (quote === "\"" && (body.indexOf("${") >= 0 || body.indexOf("\n") >= 0)) ? null : body
+  }
+
   function string() {
     var s = i
     i++
+    var whole = plainString("\"")
+    if (whole !== null) {
+      i += whole.length + 1
+      add(token(T_STR, src.slice(s, i), s, nl, { parts: [{ lit: whole }] }))
+      return
+    }
     var parts = []
     var buf = ""
     while (i < stop && src.charAt(i) !== "\n") {
@@ -513,8 +544,9 @@ function lex(src, start, end) {
         i++
         continue
       }
-      buf += c
-      i++
+      // A $ that starts no ${ is itself.
+      if (c === "$") { buf += c; i++ }
+      buf += plain(34, 92, 36, 10)
     }
     throw new CompileError("unterminated string", s)
   }
@@ -522,6 +554,12 @@ function lex(src, start, end) {
   function singleQuoted() {
     var s = i
     i++
+    var whole = plainString("'")
+    if (whole !== null) {
+      i += whole.length + 1
+      add(token(T_STR, src.slice(s, i), s, nl, { parts: [{ lit: whole }] }))
+      return
+    }
     var buf = ""
     while (i < stop) {
       var c = src.charAt(i)
@@ -535,8 +573,8 @@ function lex(src, start, end) {
         i += 2
         continue
       }
-      buf += c
-      i++
+      if (c === "\\") { buf += c; i++ }
+      buf += plain(39, 92, 39, 92)
     }
     throw new CompileError("unterminated string", s)
   }
@@ -560,7 +598,11 @@ function lex(src, start, end) {
     var s = i
     var c = src.charAt(i)
     if (isLetter(c) || c === "_") {
-      while (i < stop && (isLetterOrDigit(src.charAt(i)) || src.charAt(i) === "_")) i++
+      while (i < stop) {
+        var w = src.charCodeAt(i)
+        if ((w >= 97 && w <= 122) || (w >= 65 && w <= 90) || (w >= 48 && w <= 57) || w === 95 || (w > 127 && isLetter(src.charAt(i)))) i++
+        else break
+      }
       add(token(T_IDENT, src.slice(s, i), s, nl))
     } else if (isDigit(c)) {
       number()
@@ -5956,6 +5998,17 @@ function formatError(src, e) {
 var CLOCK = " clock"
 var clockRead = false
 
+// What working something out read: the globals, by slot, the tile's names, and whether `time`. Lists, not
+// objects keyed by slot: Qt's engine keeps an object's number keys as an array as long as the highest, so noting
+// slot 1500 of a big widget took 12 KB for each let of each frame, and while its garbage collector was at work,
+// a hundred times as long as the let.
+function Reading(id) {
+  this.id = id
+  this.time = false
+  this.slots = []
+  this.tiles = []
+}
+
 function Instance(program, host, persisted, secrets) {
   var self = this
   this.program = program
@@ -5973,17 +6026,20 @@ function Instance(program, host, persisted, secrets) {
   this.zoneOffset = new Date().getTimezoneOffset()
   this.sampled = []
   this.time = 0
+  // What's being worked out, innermost last, and what each has read so far: a let, a render or a drawing.
   this.tracking = []
+  // By slot, the Reading that noted it last.
+  this.noted = program.globals.map(function() { return 0 })
+  this.readings = 0
   this.readsTime = false
   // What the host needs to skip work nobody would see: the globals a render,
   // or a drawing inside reading(), read (`reads`, a set of slots while one
   // records), and the globals that changed since the host last asked (`dirty`).
   // letDeps is what each cached let was made from: a change to one of those
   // slots, and to no other, has the let worked out again.
-  this.reads = null
   this.renderReads = null
   this.letDeps = []
-  this.dirty = {}
+  this.dirty = []
   this.triggerLast = []
   this.firing = 0
   this.budget = new Budget(200000)
@@ -6071,9 +6127,30 @@ Instance.prototype = {
     }
   },
 
+  // Only the innermost notes a read; endReading hands it on.
   noteRead: function(slot) {
-    if (this.reads) this.reads[slot] = true
-    for (var i = 0; i < this.tracking.length; i++) if (this.tracking[i].slots) this.tracking[i].slots[slot] = true
+    var n = this.tracking.length
+    if (!n) return
+    var into = this.tracking[n - 1]
+    if (this.noted[slot] === into.id) return
+    this.noted[slot] = into.id
+    into.slots.push(slot)
+  },
+
+  startReading: function() {
+    var reading = new Reading(++this.readings)
+    this.tracking.push(reading)
+    return reading
+  },
+
+  // What it read, whatever it's part of read too.
+  endReading: function() {
+    var done = this.tracking.pop()
+    var n = this.tracking.length
+    if (!n) return
+    if (done.time) this.tracking[n - 1].time = true
+    for (var i = 0; i < done.slots.length; i++) this.noteRead(done.slots[i])
+    for (var t = 0; t < done.tiles.length; t++) this.noteTile(done.tiles[t])
   },
 
   tileNow: function(name) {
@@ -6083,37 +6160,32 @@ Instance.prototype = {
   },
 
   noteTile: function(name) {
-    for (var i = 0; i < this.tracking.length; i++) this.tracking[i].tiles[name] = true
+    var n = this.tracking.length
+    if (n && this.tracking[n - 1].tiles.indexOf(name) < 0) this.tracking[n - 1].tiles.push(name)
   },
 
-  // The globals f() reads, also counted as read by whatever records around it.
+  // The slots of the globals f() reads, also counted as read by whatever it's part of.
   reading: function(f) {
-    var outer = this.reads
-    this.reads = {}
-    try {
-      f()
-    } finally {
-      var got = this.reads
-      this.reads = outer
-      if (outer) for (var k in got) outer[k] = true
-    }
-    return got
+    var got = this.startReading()
+    try { f() } finally { this.endReading() }
+    return got.slots
   },
 
   // Whether a global that changed since the last ask was read by the last
-  // render, or is in `also` (what drawings read). Asking clears the changes.
+  // render, or is in `also` (what drawings read, by slot). Asking clears the changes.
   needsRender: function(also) {
-    var hit = false
-    for (var k in this.dirty) {
-      if ((this.renderReads && this.renderReads[k]) || (also && also[k])) { hit = true; break }
-    }
-    this.dirty = {}
-    return hit
+    var changes = this.dirty
+    this.dirty = []
+    for (var i = 0; i < changes.length; i++)
+      if ((this.renderReads && this.renderReads.indexOf(changes[i]) >= 0) || (also && also[changes[i]])) return true
+    return false
   },
+
+  noteChange: function(slot) { if (this.dirty.indexOf(slot) < 0) this.dirty.push(slot) },
 
   markTime: function() {
     this.readsTime = true
-    for (var i = 0; i < this.tracking.length; i++) this.tracking[i].time = true
+    if (this.tracking.length) this.tracking[this.tracking.length - 1].time = true
   },
 
   read: function(slot) {
@@ -6124,13 +6196,12 @@ Instance.prototype = {
       if (cached !== undefined) {
         if (this.letTime[slot]) this.markTime()
         var deps = this.letDeps[slot]
-        if (this.reads || this.tracking.length) for (var d = 0; d < deps.length; d++) this.noteRead(deps[d])
+        if (this.tracking.length) for (var d = 0; d < deps.length; d++) this.noteRead(deps[d])
         var tiles = this.letTiles[slot]
         if (this.tracking.length) for (var t = 0; t < tiles.length; t++) this.noteTile(tiles[t])
         return cached
       }
-      var frame = { time: false, slots: {}, tiles: {} }
-      this.tracking.push(frame)
+      var frame = this.startReading()
       var v
       var clock = clockRead
       clockRead = false
@@ -6142,12 +6213,12 @@ Instance.prototype = {
         }
       } finally {
         clockRead = clock
-        this.tracking.pop()
+        this.endReading()
       }
       this.letCache[slot] = v
       this.letTime[slot] = frame.time
-      this.letDeps[slot] = Object.keys(frame.slots).map(Number)
-      this.letTiles[slot] = Object.keys(frame.tiles)
+      this.letDeps[slot] = frame.slots
+      this.letTiles[slot] = frame.tiles
       if (frame.time) this.markTime()
       return v
     }
@@ -6199,7 +6270,7 @@ Instance.prototype = {
 
   write: function(slot, v) {
     if (equals(this.values[slot], v)) return
-    this.dirty[slot] = true
+    this.noteChange(slot)
     this.values[slot] = v
     this.invalidateSlot(slot)
     this.changed()
@@ -6224,7 +6295,7 @@ Instance.prototype = {
         }
       }
     }
-    if (!equals(this.values[slot], v)) this.dirty[slot] = true
+    if (!equals(this.values[slot], v)) this.noteChange(slot)
     // Equal isn't the same: a map's keys may come in another order.
     var same = this.values[slot] === v
     this.values[slot] = v
@@ -6251,7 +6322,7 @@ Instance.prototype = {
       var samples = self.sampled[slot]
       samples.push(v)
       if (samples.length > g.keep) samples.splice(0, samples.length - g.keep)
-      self.dirty[slot] = true
+      self.noteChange(slot)
       taken.push(slot)
     })
     // After them all, so each is taken with the others as they were.
@@ -6406,9 +6477,17 @@ Instance.prototype = {
   // closures that run against this instance.
   render: function(screen) {
     var self = this
+    var result
+    var reads = this.reading(function() { result = self.rendered(screen) })
+    // The screen's reads count with the tile's: either on show is reason to draw again.
+    if (screen && this.renderReads) this.renderReads.forEach(function(slot) { if (reads.indexOf(slot) < 0) reads.push(slot) })
+    this.renderReads = reads
+    return result
+  },
+
+  rendered: function(screen) {
+    var self = this
     this.readsTime = false
-    var outerReads = this.reads
-    this.reads = {}
     var out = []
     var nodes = screen ? this.program.screen : this.program.root
     this.guard("render", function() { self.nodes(nodes || [], self.env, out) }, null)
@@ -6426,10 +6505,6 @@ Instance.prototype = {
     result.readsTime = this.readsTime
     // Among the render's reads, so a change to what `fps` goes by renders, and the host asks for it again.
     this.frameRate()
-    // The screen's reads count with the tile's: either on show is reason to draw again.
-    if (screen && this.renderReads) for (var k in this.renderReads) this.reads[k] = true
-    this.renderReads = this.reads
-    this.reads = outerReads
     return result
   },
 

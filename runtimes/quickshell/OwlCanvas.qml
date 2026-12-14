@@ -82,7 +82,7 @@ Canvas {
     // What the drawing reads, so a change to it draws again (OwlWidget.drawReads).
     if (inst) {
       var read = inst.reading(function () { ops = draw(w, h) })
-      for (var k in read) root.widget.drawReads[k] = true
+      for (var k = 0; k < read.length; k++) root.widget.drawReads[read[k]] = true
     } else {
       ops = draw(w, h)
     }
