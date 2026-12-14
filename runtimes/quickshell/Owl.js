@@ -1826,9 +1826,10 @@ function parseWithPattern(s, pattern, z) {
     mo = jan.getUTCMonth(); d = jan.getUTCDate()
   } else if (month !== null && v.hasOwnProperty("d")) {
     // A month and day without a year: this year's, where the day has to exist.
+    clockRead = true
     y = today.y; mo = month; d = v.d
     if (d < 1 || d > daysIn(y, mo)) return null
-  } else { y = today.y; mo = today.M; d = today.d }
+  } else { clockRead = true; y = today.y; mo = today.M; d = today.d }
   if (mo < 0 || mo > 11 || d < 1 || d > 31) return null
   if (d > daysIn(y, mo)) d = daysIn(y, mo)
   var h = 0, mi = 0, sec = 0, nanos = 0
@@ -5951,6 +5952,10 @@ function formatError(src, e) {
 
 // `secrets` are the secret states kept from before, {name: {hosts, value}}: each comes back only while the
 // file still sends it to the same servers (program.secretHosts).
+// Among the tile's names a let read: the wall clock. parseTime of a time without a date is today's.
+var CLOCK = " clock"
+var clockRead = false
+
 function Instance(program, host, persisted, secrets) {
   var self = this
   this.program = program
@@ -5958,15 +5963,23 @@ function Instance(program, host, persisted, secrets) {
   this.values = []
   this.letCache = []
   this.letTime = []
+  // The slots that are lets, and, per let, the tile's names it read (tileWidth, cols..., and CLOCK for the
+  // wall clock): letTiles. tileSeen is what each of those names was when a let last read it, and looked
+  // false once something changed, so the next let read asks the host for them again.
+  this.letSlots = []
+  this.letTiles = []
+  this.tileSeen = {}
+  this.looked = true
+  this.zoneOffset = new Date().getTimezoneOffset()
   this.sampled = []
   this.time = 0
   this.tracking = []
   this.readsTime = false
   // What the host needs to skip work nobody would see: the globals a render,
   // or a drawing inside reading(), read (`reads`, a set of slots while one
-  // records), what each cached let was made from (`letDeps`), and the globals
-  // that changed since the host last asked (`dirty`). Bookkeeping only: no
-  // value or render depends on it.
+  // records), and the globals that changed since the host last asked (`dirty`).
+  // letDeps is what each cached let was made from: a change to one of those
+  // slots, and to no other, has the let worked out again.
   this.reads = null
   this.renderReads = null
   this.letDeps = []
@@ -5983,6 +5996,7 @@ function Instance(program, host, persisted, secrets) {
   program.globals.forEach(function(g, slot) {
     self.values[slot] = null
     self.letCache[slot] = undefined
+    if (g.type === "let") self.letSlots.push(slot)
     if (g.type === "state") {
       if (g.persist && saved.hasOwnProperty(g.name)) self.values[slot] = fromJson(saved[g.name])
       else if (g.secret && kept.hasOwnProperty(g.name) && kept[g.name]
@@ -6026,8 +6040,12 @@ Instance.prototype = {
         return self.time
       },
       tile: function(name) {
-        var v = self.host.tile(name)
-        return name === "linux" ? v !== false : v === undefined ? null : v
+        var v = self.tileNow(name)
+        if (self.tracking.length) {
+          self.tileSeen[name] = v
+          self.noteTile(name)
+        }
+        return v
       },
       act: function(name, args) { self.host.act(name, args) },
       runInto: function(cmd, slot) { self.host.runInto(cmd, slot) },
@@ -6056,6 +6074,16 @@ Instance.prototype = {
   noteRead: function(slot) {
     if (this.reads) this.reads[slot] = true
     for (var i = 0; i < this.tracking.length; i++) if (this.tracking[i].slots) this.tracking[i].slots[slot] = true
+  },
+
+  tileNow: function(name) {
+    if (name === CLOCK) return null
+    var v = this.host.tile(name)
+    return name === "linux" ? v !== false : v === undefined ? null : v
+  },
+
+  noteTile: function(name) {
+    for (var i = 0; i < this.tracking.length; i++) this.tracking[i].tiles[name] = true
   },
 
   // The globals f() reads, also counted as read by whatever records around it.
@@ -6091,24 +6119,35 @@ Instance.prototype = {
   read: function(slot) {
     var g = this.program.globals[slot]
     if (g.type === "let") {
+      if (!this.looked) this.look()
       var cached = this.letCache[slot]
       if (cached !== undefined) {
         if (this.letTime[slot]) this.markTime()
         var deps = this.letDeps[slot]
-        if (deps) for (var d = 0; d < deps.length; d++) this.noteRead(deps[d])
+        if (this.reads || this.tracking.length) for (var d = 0; d < deps.length; d++) this.noteRead(deps[d])
+        var tiles = this.letTiles[slot]
+        if (this.tracking.length) for (var t = 0; t < tiles.length; t++) this.noteTile(tiles[t])
         return cached
       }
-      var frame = { time: false, slots: {} }
+      var frame = { time: false, slots: {}, tiles: {} }
       this.tracking.push(frame)
       var v
+      var clock = clockRead
+      clockRead = false
       try {
         v = run(g.value, this.env)
+        if (clockRead) {
+          this.tileSeen[CLOCK] = null
+          this.noteTile(CLOCK)
+        }
       } finally {
+        clockRead = clock
         this.tracking.pop()
       }
       this.letCache[slot] = v
       this.letTime[slot] = frame.time
       this.letDeps[slot] = Object.keys(frame.slots).map(Number)
+      this.letTiles[slot] = Object.keys(frame.tiles)
       if (frame.time) this.markTime()
       return v
     }
@@ -6122,15 +6161,47 @@ Instance.prototype = {
     return value === undefined ? null : value
   },
 
+  // Every let, for what isn't tracked: the palette, or the tile's size as it changes.
   invalidate: function() {
     for (var i = 0; i < this.letCache.length; i++) this.letCache[i] = undefined
+  },
+
+  // The lets made from a global that changed. A game's `every frame` writes a state or two, and its tables
+  // and meshes are lets that read neither: worked out again each frame, they were most of it.
+  invalidateSlot: function(slot) {
+    this.looked = false
+    var lets = this.letSlots
+    for (var i = 0; i < lets.length; i++) {
+      var l = lets[i]
+      if (this.letCache[l] !== undefined && this.letDeps[l].indexOf(slot) >= 0) this.letCache[l] = undefined
+    }
+  },
+
+  // The lets made from something no write names -- the tile, the wall clock, the machine's time zone -- which
+  // any change has always brought up to date: asked again once after one, by the first let read.
+  look: function() {
+    this.looked = true
+    var offset = new Date().getTimezoneOffset()
+    if (offset !== this.zoneOffset) {
+      this.zoneOffset = offset
+      return this.invalidate()
+    }
+    for (var name in this.tileSeen) {
+      var v = this.tileNow(name)
+      if (name !== CLOCK && v === this.tileSeen[name]) continue
+      this.tileSeen[name] = v
+      for (var i = 0; i < this.letSlots.length; i++) {
+        var l = this.letSlots[i]
+        if (this.letCache[l] !== undefined && this.letTiles[l].indexOf(name) >= 0) this.letCache[l] = undefined
+      }
+    }
   },
 
   write: function(slot, v) {
     if (equals(this.values[slot], v)) return
     this.dirty[slot] = true
     this.values[slot] = v
-    this.invalidate()
+    this.invalidateSlot(slot)
     this.changed()
   },
 
@@ -6154,8 +6225,11 @@ Instance.prototype = {
       }
     }
     if (!equals(this.values[slot], v)) this.dirty[slot] = true
+    // Equal isn't the same: a map's keys may come in another order.
+    var same = this.values[slot] === v
     this.values[slot] = v
-    this.invalidate()
+    if (same) this.looked = false
+    else this.invalidateSlot(slot)
     this.sample()
     this.changed()
   },
@@ -6170,6 +6244,7 @@ Instance.prototype = {
 
   sample: function() {
     var self = this
+    var taken = []
     this.program.globals.forEach(function(g, slot) {
       if (g.type !== "sampled") return
       var v = self.guard(g.name, function() { return run(g.of, self.env) }, null)
@@ -6177,8 +6252,10 @@ Instance.prototype = {
       samples.push(v)
       if (samples.length > g.keep) samples.splice(0, samples.length - g.keep)
       self.dirty[slot] = true
+      taken.push(slot)
     })
-    this.invalidate()
+    // After them all, so each is taken with the others as they were.
+    for (var i = 0; i < taken.length; i++) this.invalidateSlot(taken[i])
   },
 
   // A frame of an animated widget: `time` moved, so whatever read it is stale.

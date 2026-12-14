@@ -33,6 +33,11 @@ screen reads `time` -- the tree, or a Canvas's drawing -- so a player's bars
 cost nothing while nothing plays. A Canvas whose drawing doesn't read `time`
 is not painted again by the clock.
 
+A `let` is kept until something it was made from changes: a state, a source,
+`time`, or the tile and the wall clock, which any change has asked again. A
+game that moves one state every frame doesn't work its tables and meshes out
+again with it.
+
 ## Embedding it
 
 Copy this folder into your shell (Quickshell imports QML only from inside its
@@ -71,7 +76,9 @@ compiler and evaluator and `Owl.js` walk the same widgets with the same data
 and must print the same bytes -- every store widget and face, with and without
 data, and a few hundred expressions chosen to break a port -- and `owl check`
 and `Owl.js` must accept and reject the same files with the same messages,
-those and the one-rule files in `test/cases/`. CI runs it on every change to
+those and the one-rule files in `test/cases/`. It also takes every file through
+made-up changes (`test/replay.js`), where the `let`s kept between them must give
+what working them all out again does. CI runs it on every change to
 this folder or to the jar.
 
 The renderer follows the launcher's (`widgets/render/Render.kt` in
