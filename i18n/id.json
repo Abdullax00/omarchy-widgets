@@ -1368,6 +1368,14 @@
         "description": "A cava-style spectrum analyzer for whatever is playing on your phone: just the bars, no track info. It animates while music plays. Tap to open the player"
       }
     },
+    "ilmir35/pixel-skyline": {
+      "name": "kota piksel",
+      "description": "Cuaca kotamu sebagai kota pixel art: matahari, fase bulan, hujan dan salju di atas rumah, angka di papan reklame yang bisa diketuk, serta prakiraan per jam dan 7 hari. Bahasa Inggris dan Rusia.",
+      "source": {
+        "name": "pixel skyline",
+        "description": "Your city's weather as a pixel-art skyline: sun, moon phase, rain and snow over the houses, the numbers on a billboard you tap through, and an hourly and 7-day forecast. English and Russian."
+      }
+    },
     "im0001gt/tesla": {
       "name": "tesla",
       "description": "Status Tesla hanya-baca: baterai, jarak tempuh, kunci, iklim, ban, dan batas pengisian. Tidak pernah membangunkan mobil.",
@@ -2086,6 +2094,14 @@
       "source": {
         "name": "pixel 8-ball",
         "description": "A hand-drawn pixel-art 8-ball: ask it a question, tap it and it fades in an answer"
+      }
+    },
+    "mitm-zxc/taped-photos": {
+      "name": "foto berselotip",
+      "description": "Dua fotomu sebagai cetakan instan yang bertumpuk, ditempel selotip di papan gelap; ketuk untuk memilih yang lain",
+      "source": {
+        "name": "taped photos",
+        "description": "Two of your photos as overlapping instant prints, taped to a dark board; a tap picks others"
       }
     },
     "mohsintl/capture": {
@@ -3286,6 +3302,14 @@
       "source": {
         "name": "yandex weather",
         "description": "The date and the weather from Yandex Weather, where you are or in a city you pick. Tap it for 24 hours, 10 days, wind, UV, sun and moon"
+      }
+    },
+    "spaceralf83/pocket-chat": {
+      "name": "obrolan saku",
+      "description": "Mengobrol dengan Mistral dari layar utama: input suara, gambar, jawaban markdown dengan penalaran yang bisa dilipat, pemilih model, dan bilah pemakaian. Perlu kunci API sendiri.",
+      "source": {
+        "name": "pocket chat",
+        "description": "Chat with Mistral from your home screen: voice input, images, markdown answers with collapsible reasoning, a model picker and live usage bars. Needs your own API key."
       }
     },
     "ssalentin/claude-limits": {

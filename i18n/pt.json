@@ -1368,6 +1368,14 @@
         "description": "A cava-style spectrum analyzer for whatever is playing on your phone: just the bars, no track info. It animates while music plays. Tap to open the player"
       }
     },
+    "ilmir35/pixel-skyline": {
+      "name": "cidade em pixels",
+      "description": "O tempo da sua cidade em pixel art: sol, fase da lua, chuva e neve sobre as casas, os números num outdoor que muda ao toque, e previsão por hora e de 7 dias. Em inglês e russo.",
+      "source": {
+        "name": "pixel skyline",
+        "description": "Your city's weather as a pixel-art skyline: sun, moon phase, rain and snow over the houses, the numbers on a billboard you tap through, and an hourly and 7-day forecast. English and Russian."
+      }
+    },
     "im0001gt/tesla": {
       "name": "tesla",
       "description": "Status do Tesla somente leitura: bateria, autonomia, trava, climatização, pneus e limite de carga. Nunca acorda o carro.",
@@ -2086,6 +2094,14 @@
       "source": {
         "name": "pixel 8-ball",
         "description": "A hand-drawn pixel-art 8-ball: ask it a question, tap it and it fades in an answer"
+      }
+    },
+    "mitm-zxc/taped-photos": {
+      "name": "fotos com fita",
+      "description": "Duas das suas fotos como cópias instantâneas sobrepostas, presas com fita num quadro escuro; um toque escolhe outras",
+      "source": {
+        "name": "taped photos",
+        "description": "Two of your photos as overlapping instant prints, taped to a dark board; a tap picks others"
       }
     },
     "mohsintl/capture": {
@@ -3286,6 +3302,14 @@
       "source": {
         "name": "yandex weather",
         "description": "The date and the weather from Yandex Weather, where you are or in a city you pick. Tap it for 24 hours, 10 days, wind, UV, sun and moon"
+      }
+    },
+    "spaceralf83/pocket-chat": {
+      "name": "chat de bolso",
+      "description": "Converse com o Mistral na tela inicial: voz, imagens, respostas em markdown com raciocínio recolhível, seletor de modelo e barras de uso. Precisa da sua própria chave de API.",
+      "source": {
+        "name": "pocket chat",
+        "description": "Chat with Mistral from your home screen: voice input, images, markdown answers with collapsible reasoning, a model picker and live usage bars. Needs your own API key."
       }
     },
     "ssalentin/claude-limits": {
