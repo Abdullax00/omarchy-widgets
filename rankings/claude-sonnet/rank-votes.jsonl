@@ -5627,3 +5627,13 @@
 {"a": "ras-glitch500/pocket-planet", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 76, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "ras-glitch500/pocket-planet", "b": "cbarland/spreedy", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 76, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
 {"a": "ras-glitch500/pocket-planet", "b": "lev333-loh/split-flap", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 76, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "bauliere/orbita", "b": "reymarch995/cava-visualizer", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 77, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bauliere/orbita", "b": "mitm-zxc/pixel-8-ball", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 77, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bauliere/orbita", "b": "simple-rail/letreiro", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 77, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bauliere/orbita", "b": "ghostonthe3rdfloor/omarcharium-plus", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 77, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bauliere/orbita", "b": "madness807/stargate", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 77, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bauliere/orbita", "b": "boogercheeseonrye/dog-of-the-day", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 77, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bauliere/orbita", "b": "w-m-hill/kanji-of-the-day", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 77, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "bauliere/orbita", "b": "aypex-agent/cataclysm", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 77, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bauliere/orbita", "b": "sthetank/dawgwatch", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 77, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bauliere/orbita", "b": "lev333-loh/split-flap", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 77, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
