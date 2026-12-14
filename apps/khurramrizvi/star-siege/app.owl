@@ -1,9 +1,9 @@
 app "star siege" {
-  meta { owl: 28; description: "Retro alien swarm shooter with 56 unlockable spaceships, a 3D spinning hangar showcase, randomized boss fights every 10 waves, 5 weapons, combos and 3 difficulties"; version: "2.0"; license: "MIT"; category: "games" }
+  meta { owl: 28; description: "Retro alien swarm shooter with 56 unlockable spaceships, a 3D spinning hangar showcase, randomized boss fights every 10 waves, 5 weapons, combos and 3 difficulties"; version: "2.0.1"; license: "MIT"; category: "games" }
   title: ""
   statusBar: false
   edge: true
-  fps: mode == "play" || mode == "wave" ? 60 : modes.saver ? 15 : 30
+  fps: mode == "play" || mode == "wave" ? 60 : modes.saver ? 10 : 20
   source modes = android.modes
 
   icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
@@ -1988,17 +1988,17 @@ app "star siege" {
         rect(p.x - 1, p.y - 1, 2, 2, fill: alpha(p.c, clamp(p.life * 2.8, 0, 1)))
       }
 
-      // Title Screen: Hero Hi-Score badge, Score Advance Table, difficulty picker, ship switcher & primary CTA
+      // Title Screen: Hero Hi-Score badge, Points, difficulty picker, ship switcher & primary CTA
       if mode == "title" {
         // Hi-Score telemetry pill
         rect(W / 2 - 96, TOP + 112, 192, 24, fill: alpha(#10172e, 0.88), radius: 12)
         rect(W / 2 - 96, TOP + 112, 192, 24, stroke: alpha(#ffe156, 0.35), width: 1, radius: 12)
         text(best > 0 ? "HI-SCORE  " + pad(str(best), 6, "0") : "DEFEND THE SECTOR", W / 2, TOP + 124, size: 11, color: #ffe156, align: center, font: mono, fontWeight: 700, letterSpacing: 1.1)
 
-        // Score Advance Table card (equal 24dp outer edges)
+        // Points card (equal 24dp outer edges)
         rect(24, tableTop, W - 48, 160, fill: alpha(#0f1529, 0.88), radius: 12)
         rect(24, tableTop, W - 48, 160, stroke: alpha(#4deeea, 0.28), width: 1.2, radius: 12)
-        text("SCORE ADVANCE TABLE", W / 2, tableTop + 18, size: 10.5, color: #8b9bc7, align: center, font: sans, fontWeight: 700, letterSpacing: 1.8)
+        text("POINTS", W / 2, tableTop + 18, size: 10.5, color: #8b9bc7, align: center, font: sans, fontWeight: 700, letterSpacing: 1.8)
         line(42, tableTop + 31, W - 42, tableTop + 31, stroke: alpha(#4deeea, 0.14), width: 1)
 
         sprite(UFO, W / 2 - 70, tableTop + 42, P * 1.2, palette: {a: #ff5c8a})
