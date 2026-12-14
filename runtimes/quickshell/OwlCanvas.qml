@@ -58,7 +58,8 @@ Canvas {
     root.widget && root.drawsTime ? root.widget.frame : 0,
     root.widget ? root.widget.palette : null, root.widget ? root.widget.fontsLoaded : 0,
     root.widget ? root.widget.filesLoaded : 0]
-  onDepsChanged: root.prepare()
+  // Once for all that changed at a time: a frame moves `time`, and may render too.
+  onDepsChanged: Qt.callLater(root.prepare)
 
   // The drawing's calls, worked out when anything it may read changed, and
   // rasterised only when they differ from the last ones. Working them out is a
@@ -66,7 +67,11 @@ Canvas {
   // every second for a clock it never draws would otherwise pay it every second.
   property var ops: null
   property string opsKey: ""
+  // How many drawings in a row differed from the one before. An animation's all do, and writing a busy one out
+  // to find that costs as much as a third of drawing it: after a few, only one in 16 is compared.
+  property int changes: 0
   function prepare(): void {
+    if (root.gone) return
     var draw = root.node ? root.node.draw : null
     if (!draw || width <= 0 || height <= 0) {
       if (root.ops !== null) { root.ops = null; root.opsKey = ""; root.requestPaint() }
@@ -90,10 +95,16 @@ Canvas {
       root.drawsTime = inst.readsTime
       inst.readsTime = was
     }
+    if (root.drawsTime && ++root.changes > 4 && root.changes % 16 > 1) {
+      root.ops = ops
+      root.opsKey = ""
+      root.requestPaint()
+      return
+    }
     // Colours and fonts are part of the picture without being in the calls.
     var key = JSON.stringify(ops) + "|" + width + "x" + height + "|"
               + (root.widget ? JSON.stringify(root.widget.palette) + root.widget.fontsLoaded + "|" + root.widget.filesLoaded : "")
-    if (key === root.opsKey) return
+    if (key === root.opsKey) { root.changes = 0; return }
     root.ops = ops
     root.opsKey = key
     root.requestPaint()
@@ -109,6 +120,8 @@ Canvas {
       var got = root.imagesAsked.get(src)
       if (got === undefined) {
         got = root.image(src)
+        // Drawn by its URL, an asset has all its text read again each time; as pixels, it's only drawn.
+        if (got !== null && got.length > 2000) got = root.context.createImageData(got)
         root.imagesAsked.set(src, got)
       }
       return got

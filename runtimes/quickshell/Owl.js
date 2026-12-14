@@ -22,6 +22,13 @@
 // object would not). Colors, gradients and functions are the three classes
 // below; a 3D mesh (owl 22) is a fourth, Mesh, further down.
 
+// All of it is inside one function. Qt looks a library's own top-level names up
+// through the QML context every time they're called, which was a third of a
+// drawing that calls run() and num() a hundred thousand times; a function's
+// inner names it finds at once. What QML uses is handed out at the end.
+
+var owl = (function() {
+
 // ------------------------------------------------------------------ values
 
 function Col(theme, argb, alpha) {
@@ -364,10 +371,11 @@ function isLetter(c) {
 function isLetterOrDigit(c) { return isLetter(c) || isDigit(c) }
 function isSpace(c) { return c === " " || c === "\t" || c === "\r" || c === "\n" || c === "\f" || c === "\u000b" || c === " " }
 
+var NO_PARTS = []
+
 function token(type, textIn, pos, nl, extra) {
-  var t = { type: type, text: textIn, pos: pos, nl: nl, num: 0, pair: null, parts: [] }
-  if (extra) for (var k in extra) t[k] = extra[k]
-  return t
+  return { type: type, text: textIn, pos: pos, nl: nl, num: extra && extra.num !== undefined ? extra.num : 0,
+    pair: extra && extra.pair || null, parts: extra && extra.parts || NO_PARTS }
 }
 
 function trimIndent(s) {
@@ -633,6 +641,10 @@ var BLOCK_DECLS = ["meta", "requires", "strings"]
 var DECLS = ["source", "state", "let", "asset", "component", "meta", "requires", "strings"]
 var TRIGGERS = ["every", "at", "when", "on"]
 var LEVELS = [["??"], ["||"], ["&&"], ["==", "!="], ["<", "<=", ">", ">="], ["+", "-"], ["*", "/", "%"]]
+
+// An operator's row in LEVELS.
+var LEVEL_OF = {}
+LEVELS.forEach(function(ops, level) { ops.forEach(function(op) { LEVEL_OF[op] = level }) })
 
 function Parser(src, tokens) {
   this.src = src
@@ -945,16 +957,18 @@ Parser.prototype = {
     return c
   },
 
+  // What binds at least as tightly as `level`. One call an operand, not one for each level around it.
   binary: function(level) {
-    if (level === LEVELS.length) return this.unary()
-    var left = this.binary(level + 1)
-    while (this.t().type === T_PUNCT && LEVELS[level].indexOf(this.t().text) >= 0) {
-      var op = this.next()
-      left = { k: "bin", op: op.text, a: left, b: this.binary(level + 1), pos: op.pos }
+    var left = this.unary()
+    for (;;) {
+      var op = this.tokens[this.p]
+      if (op.type !== T_PUNCT) return left
+      var at = LEVEL_OF[op.text]
+      if (at === undefined || at < level) return left
+      this.p++
+      left = { k: "bin", op: op.text, a: left, b: this.binary(at + 1), pos: op.pos }
     }
-    return left
   },
-
   unary: function() {
     if (this.isP(this.t(), "!") || this.isP(this.t(), "-")) {
       var op = this.next()
@@ -3710,28 +3724,53 @@ Scene3d.prototype = {
   // Projects corners a, b, c of src (9 numbers each) and stages the triangle.
   stage: function(src, a, b, c, texIndex) {
     if (this.staged.length >= MAX_SCENE_TRIANGLES) throw new WidgetError("more than " + MAX_SCENE_TRIANGLES + " triangles in one scene")
-    var t = [(src[9 * a + 2] + src[9 * b + 2] + src[9 * c + 2]) / 3]
-    var at = [a, b, c]
-    for (var k = 0; k < 3; k++) {
-      var o = 9 * at[k]
-      var s = this.focal / src[o + 2]
-      t.push(this.w / 2 + src[o] * s, this.h / 2 - src[o + 1] * s)
-    }
-    for (var ch = 3; ch < 7; ch++)
-      t.push(clampNum(Math.floor((src[9 * a + ch] + src[9 * b + ch] + src[9 * c + ch]) / 3 + 0.5), 0, 255))
-    t.push(texIndex)
-    if (texIndex >= 0) for (k = 0; k < 3; k++) t.push(src[9 * at[k] + 7], src[9 * at[k] + 8])
+    a *= 9
+    b *= 9
+    c *= 9
+    var x = this.w / 2, y = this.h / 2
+    var za = src[a + 2], zb = src[b + 2], zc = src[c + 2]
+    var sa = this.focal / za, sb = this.focal / zb, sc = this.focal / zc
+    // Written out in one go: an array grown number by number is made anew several times over.
+    var t = [(za + zb + zc) / 3, x + src[a] * sa, y - src[a + 1] * sa, x + src[b] * sb, y - src[b + 1] * sb, x + src[c] * sc, y - src[c + 1] * sc,
+      channel((src[a + 3] + src[b + 3] + src[c + 3]) / 3), channel((src[a + 4] + src[b + 4] + src[c + 4]) / 3),
+      channel((src[a + 5] + src[b + 5] + src[c + 5]) / 3), channel((src[a + 6] + src[b + 6] + src[c + 6]) / 3), texIndex]
+    if (texIndex >= 0) t.push(src[a + 7], src[a + 8], src[b + 7], src[b + 8], src[c + 7], src[c + 8])
     this.staged.push(t)
   },
 
   // The staged triangles far to near; ties keep the order the models came in.
   finish: function() {
-    var staged = this.staged
-    staged.forEach(function(t, i) { t.i = i })
-    staged.sort(function(x, y) { return y[0] - x[0] || x.i - y.i })
-    return staged
+    return farToNear(this.staged)
   }
 }
+
+function channel(x) { return x >= 254.5 ? 255 : x > 0 ? Math.floor(x + 0.5) : 0 }
+
+// Triangles by their depth, t[0], the farthest first, ties as they came: merged from the runs already in order,
+// which the models' own are, without a call per comparison as sort() has.
+function farToNear(list) {
+  var n = list.length
+  var ends = []
+  for (var i = 1; i <= n; i++) if (i === n || !(list[i][0] <= list[i - 1][0])) ends.push(i)
+  var from = list
+  while (ends.length > 1) {
+    var to = new Array(n), merged = [], start = 0
+    for (var r = 0; r < ends.length; r += 2) {
+      var mid = ends[r], end = r + 1 < ends.length ? ends[r + 1] : mid
+      var a = start, b = mid
+      for (var k = start; k < end; k++) to[k] = b >= end || (a < mid && from[a][0] >= from[b][0]) ? from[a++] : from[b++]
+      merged.push(end)
+      start = end
+    }
+    from = to
+    ends = merged
+  }
+  return from
+}
+
+// 0 to 255 as two hex digits.
+var HEX = []
+for (var hx = 0; hx < 256; hx++) HEX.push((hx < 16 ? "0" : "") + hx.toString(16))
 
 // ---------------------------------------------------------------- compiler
 
@@ -4172,6 +4211,30 @@ Env.prototype = {
   },
   child: function(values) { return new Env(this.host, this, values) },
   lets: function(evs) { return new Env(this.host, this, evs.map(function(ev) { return new Lazy(ev) })) }
+}
+
+// An operator on two expressions. Two numbers, as most are, are worked out here; OPERATORS has the rest.
+function binary(name, x, y) {
+  var op = OPERATORS[name]
+  switch (name) {
+  case "+": return function(env) {
+    var a = x.k ? x.c : x.f(env), b = y.k ? y.c : y.f(env)
+    return typeof a === "number" && typeof b === "number" ? a + b : op(a, b)
+  }
+  case "-": return function(env) {
+    var a = x.k ? x.c : x.f(env), b = y.k ? y.c : y.f(env)
+    return typeof a === "number" && typeof b === "number" ? a - b : op(a, b)
+  }
+  case "*": return function(env) {
+    var a = x.k ? x.c : x.f(env), b = y.k ? y.c : y.f(env)
+    return typeof a === "number" && typeof b === "number" ? a * b : op(a, b)
+  }
+  case "==": return function(env) {
+    var a = x.k ? x.c : x.f(env), b = y.k ? y.c : y.f(env)
+    return typeof a === "number" && typeof b === "number" ? a === b || (a !== a && b !== b) : op(a, b)
+  }
+  }
+  return function(env) { return op(x.k ? x.c : x.f(env), y.k ? y.c : y.f(env)) }
 }
 
 function Budget(limit) {
@@ -5784,8 +5847,7 @@ Compiler.prototype = {
       if (e.op === "&&") return this.fold([x, y], function(env) { var v = run(x, env); return !truthy(v) ? v : run(y, env) })
       if (e.op === "||") return this.fold([x, y], function(env) { var v = run(x, env); return truthy(v) ? v : run(y, env) })
       if (e.op === "??") return this.fold([x, y], function(env) { var v = run(x, env); return v !== null ? v : run(y, env) })
-      var op = OPERATORS[e.op]
-      return this.fold([x, y], function(env) { return op(run(x, env), run(y, env)) })
+      return this.fold([x, y], binary(e.op, x, y))
     }
     case "cond": {
       var c = this.ex(e.c, s)
@@ -5816,9 +5878,8 @@ Compiler.prototype = {
       return new Ev(function(env) {
         return new Fn(n, function(args) {
           env.host.budget.tick(1)
-          var slots = []
-          for (var i = 0; i < n; i++) slots.push(i < args.length ? args[i] : null)
-          return run(body, new Env(env.host, env, slots))
+          // What it was given past its own names has no name to read it by, and one left out reads as null.
+          return run(body, new Env(env.host, env, args))
         })
       })
     }
@@ -5830,6 +5891,10 @@ Compiler.prototype = {
     var ref = this.lookup(e.name, s)
     if (ref !== null && ref.local) {
       var depth = ref.depth, i = ref.index
+      if (depth === 0) return new Ev(function(env) {
+        var v = env.slots[i]
+        return v === undefined ? null : v instanceof Lazy ? env.local(0, i) : v
+      })
       return new Ev(function(env) { return env.local(depth, i) })
     }
     if (ref !== null) {
@@ -5992,8 +6057,6 @@ function formatError(src, e) {
 // and drives the instance with setSource(), frame() and the handlers that
 // render() hands out.
 
-// `secrets` are the secret states kept from before, {name: {hosts, value}}: each comes back only while the
-// file still sends it to the same servers (program.secretHosts).
 // Among the tile's names a let read: the wall clock. parseTime of a time without a date is today's.
 var CLOCK = " clock"
 var clockRead = false
@@ -6002,13 +6065,18 @@ var clockRead = false
 // objects keyed by slot: Qt's engine keeps an object's number keys as an array as long as the highest, so noting
 // slot 1500 of a big widget took 12 KB for each let of each frame, and while its garbage collector was at work,
 // a hundred times as long as the let.
-function Reading(id) {
+// `noted` says by slot which Reading noted it last, one such list for each depth they're nested to, so each is
+// noted once; a cached let's slot stands there for all it was made from.
+function Reading(id, noted) {
   this.id = id
+  this.noted = noted
   this.time = false
   this.slots = []
   this.tiles = []
 }
 
+// `secrets` are the secret states kept from before, {name: {hosts, value}}: each comes back only while the
+// file still sends it to the same servers (program.secretHosts).
 function Instance(program, host, persisted, secrets) {
   var self = this
   this.program = program
@@ -6028,13 +6096,13 @@ function Instance(program, host, persisted, secrets) {
   this.time = 0
   // What's being worked out, innermost last, and what each has read so far: a let, a render or a drawing.
   this.tracking = []
-  // By slot, the Reading that noted it last.
-  this.noted = program.globals.map(function() { return 0 })
+  // Each depth's `noted`, kept from one Reading to the next.
+  this.depths = []
   this.readings = 0
   this.readsTime = false
   // What the host needs to skip work nobody would see: the globals a render,
-  // or a drawing inside reading(), read (`reads`, a set of slots while one
-  // records), and the globals that changed since the host last asked (`dirty`).
+  // or a drawing inside reading(), read (a Reading's slots), and the globals
+  // that changed since the host last asked (`dirty`).
   // letDeps is what each cached let was made from: a change to one of those
   // slots, and to no other, has the let worked out again.
   this.renderReads = null
@@ -6132,13 +6200,15 @@ Instance.prototype = {
     var n = this.tracking.length
     if (!n) return
     var into = this.tracking[n - 1]
-    if (this.noted[slot] === into.id) return
-    this.noted[slot] = into.id
+    if (into.noted[slot] === into.id) return
+    into.noted[slot] = into.id
     into.slots.push(slot)
   },
 
   startReading: function() {
-    var reading = new Reading(++this.readings)
+    var depth = this.tracking.length
+    if (depth === this.depths.length) this.depths.push(this.program.globals.map(function() { return 0 }))
+    var reading = new Reading(++this.readings, this.depths[depth])
     this.tracking.push(reading)
     return reading
   },
@@ -6195,10 +6265,13 @@ Instance.prototype = {
       var cached = this.letCache[slot]
       if (cached !== undefined) {
         if (this.letTime[slot]) this.markTime()
+        var into = this.tracking.length ? this.tracking[this.tracking.length - 1] : null
+        if (into === null || into.noted[slot] === into.id) return cached
+        into.noted[slot] = into.id
         var deps = this.letDeps[slot]
-        if (this.tracking.length) for (var d = 0; d < deps.length; d++) this.noteRead(deps[d])
+        for (var d = 0; d < deps.length; d++) this.noteRead(deps[d])
         var tiles = this.letTiles[slot]
-        if (this.tracking.length) for (var t = 0; t < tiles.length; t++) this.noteTile(tiles[t])
+        for (var t = 0; t < tiles.length; t++) this.noteTile(tiles[t])
         return cached
       }
       var frame = this.startReading()
@@ -6754,17 +6827,17 @@ Instance.prototype.drawScene = function(n, env, camera, named, out, count) {
   }
   var tris = s.finish()
   if (!tris.length) return
-  var op = { op: "scene", xy: [], cols: [] }
+  var op = { op: "scene", xy: new Array(6 * tris.length), cols: new Array(tris.length) }
   if (s.textures.length) {
     op.srcs = s.textures
     op.tex = []
     op.uv = []
   }
-  function r2(x) { return Math.round(x * 100) / 100 }
   for (var i = 0; i < tris.length; i++) {
     var t = tris[i]
-    op.xy.push(r2(t[1]), r2(t[2]), r2(t[3]), r2(t[4]), r2(t[5]), r2(t[6]))
-    op.cols.push(hex8(((t[10] << 24) | (t[7] << 16) | (t[8] << 8) | t[9]) >>> 0))
+    for (var j = 0; j < 6; j++) op.xy[6 * i + j] = Math.round(t[j + 1] * 100) / 100
+    // #rrggbb as a canvas reads it, or #aarrggbb for one that shows what's behind.
+    op.cols[i] = "#" + (t[10] === 255 ? "" : HEX[t[10]]) + HEX[t[7]] + HEX[t[8]] + HEX[t[9]]
     if (op.tex) {
       op.tex.push(t[11])
       for (var k = 12; k < 18; k++) op.uv.push(t[11] >= 0 ? Math.round(t[k] * 10000) / 10000 : 0)
@@ -6892,13 +6965,42 @@ function mixArgb(x, y, t) {
 
 // ----------------------------------------------------------------- exports
 
-// QML's JS engine has no `module`; node does, and the tests use it.
-if (typeof module !== "undefined" && module.exports) {
-  module.exports = {
-    compile: compile, parse: parse, lex: lex, formatError: formatError, Instance: Instance,
-    CompileError: CompileError, WidgetError: WidgetError, Col: Col, Gradient: Gradient, Fn: Fn,
-    show: show, text: text, num: num, parseJson: parseJson, toJson: toJson, fromJson: fromJson,
-    themeFromToml: themeFromToml, setWeekStart: setWeekStart, setZoneReader: setZoneReader, hex8: hex8, argb: argb, fmtTime: fmtTime, fixed: fixed, numText: numText,
-    run: run, Env: Env
-  }
+return {
+  compile: compile, parse: parse, lex: lex, formatError: formatError, Instance: Instance,
+  CompileError: CompileError, WidgetError: WidgetError, Col: Col, Gradient: Gradient, Fn: Fn, show: show,
+  text: text, num: num, parseJson: parseJson, toJson: toJson, fromJson: fromJson, themeFromToml: themeFromToml,
+  setWeekStart: setWeekStart, setZoneReader: setZoneReader, hex8: hex8, argb: argb, fmtTime: fmtTime,
+  fixed: fixed, numText: numText, run: run, Env: Env
 }
+
+})()
+
+var compile = owl.compile
+var parse = owl.parse
+var lex = owl.lex
+var formatError = owl.formatError
+var Instance = owl.Instance
+var CompileError = owl.CompileError
+var WidgetError = owl.WidgetError
+var Col = owl.Col
+var Gradient = owl.Gradient
+var Fn = owl.Fn
+var show = owl.show
+var text = owl.text
+var num = owl.num
+var parseJson = owl.parseJson
+var toJson = owl.toJson
+var fromJson = owl.fromJson
+var themeFromToml = owl.themeFromToml
+var setWeekStart = owl.setWeekStart
+var setZoneReader = owl.setZoneReader
+var hex8 = owl.hex8
+var argb = owl.argb
+var fmtTime = owl.fmtTime
+var fixed = owl.fixed
+var numText = owl.numText
+var run = owl.run
+var Env = owl.Env
+
+// QML's JS engine has no `module`; node does, and the tests use it.
+if (typeof module !== "undefined" && module.exports) module.exports = owl

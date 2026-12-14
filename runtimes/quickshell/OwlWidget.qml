@@ -259,11 +259,11 @@ Item {
   Timer {
     id: renderLater
     interval: 0
-    onTriggered: {
-      if (!root.instance) return
-      var needed = root.instance.needsRender(root.drawReads)
-      if (needed || root.renderAll || !root.tree) root.render()
-    }
+    onTriggered: if (root.instance && root.renderOwed()) root.render()
+  }
+  function renderOwed(): bool {
+    var needed = root.instance.needsRender(root.drawReads)
+    return needed || root.renderAll || !root.tree
   }
 
   // A render is merged into the tree on screen (share()), so only what changed
@@ -582,23 +582,27 @@ Item {
     interval: Math.max(1, Math.round(1000 / Math.max(1, root.fps > 0 ? Math.min(root.fps, root.host.frameRate) : root.host.frameRate)))
     repeat: true
     running: root.active && !!root.program && root.program.animated && root.visible && root.needsFrames
-    onTriggered: {
-      var now = Date.now()
-      // dt is 0 on the first frame and at most 0.1 s after a pause (stepFrame caps it), so nothing jumps.
-      if (root.hasFrame) {
-        root.frameActs = Math.min(root.maxFrameActs, root.frameActs + (root.frameActed > 0 ? (now - root.frameActed) / 1000 * root.frameActsASecond : 0))
-        root.frameActed = now
-        root.inFrame = true
-        try { root.instance.stepFrame(root.lastFrame > 0 ? (now - root.lastFrame) / 1000 : 0) }
-        finally { root.inFrame = false }
-      }
-      root.lastFrame = now
-      root.instance.frame((now - root.clockStart) / 1000)
-      root.frame++
-      // What every frame changed renders through changed(), as any state write does.
-      if (root.tree && root.tree.readsTime) root.render()
-      else root.fps = root.instance.frameRate() || 0
+    onTriggered: root.step(Date.now())
+  }
+  function step(now: real): void {
+    // dt is 0 on the first frame and at most 0.1 s after a pause (stepFrame caps it), so nothing jumps.
+    if (root.hasFrame) {
+      root.frameActs = Math.min(root.maxFrameActs, root.frameActs + (root.frameActed > 0 ? (now - root.frameActed) / 1000 * root.frameActsASecond : 0))
+      root.frameActed = now
+      root.inFrame = true
+      try { root.instance.stepFrame(root.lastFrame > 0 ? (now - root.lastFrame) / 1000 : 0) }
+      finally { root.inFrame = false }
     }
+    root.lastFrame = now
+    root.instance.frame((now - root.clockStart) / 1000)
+    // What `every frame` wrote is rendered here, with this frame, not after it by renderLater: a Canvas
+    // would draw twice.
+    var owed = renderLater.running
+    renderLater.stop()
+    if (owed) owed = root.renderOwed()
+    if (owed || (root.tree && root.tree.readsTime)) root.render()
+    else root.fps = root.instance.frameRate() || 0
+    root.frame++
   }
 
   // ------------------------------------------------------------ actions

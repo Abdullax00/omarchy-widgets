@@ -54,8 +54,11 @@ def differ(a, b):
     x, y = Image.open(a).convert("RGB"), Image.open(b).convert("RGB")
     if x.size != y.size:
         return True
-    # A step or two of color is rounding; more is a change.
-    return max(hi for _, hi in ImageChops.difference(x, y).getextrema()) > 8
+    # A few steps of color are rounding; more is a change.
+    # Up to ten pixels of that is a text a fraction of a pixel over.
+    r, g, b = ImageChops.difference(x, y).split()
+    most = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    return sum(most.histogram()[9:]) > 10
 
 
 compared = changed = shaky = blank = 0

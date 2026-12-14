@@ -71,10 +71,15 @@ ShellRoot {
       row.draws = Owl.BENCH.draws / frames
       return settled.start()
     }
-    if (w.hasFrame) w.instance.stepFrame(n === 0 ? 0 : 0.033)
-    w.instance.frame(1 + n * 0.033)
-    w.frame++
-    if (w.tree.readsTime) w.render()
+    if (w.step) {
+      w.clockStart = 0
+      w.step(1000 + n * 33)
+    } else {
+      if (w.hasFrame) w.instance.stepFrame(n === 0 ? 0 : 0.033)
+      w.instance.frame(1 + n * 0.033)
+      w.frame++
+      if (w.tree.readsTime) w.render()
+    }
     n++
   }
 

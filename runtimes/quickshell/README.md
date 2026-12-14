@@ -31,7 +31,8 @@ run only while the widget is shown (`active`). An animated widget draws on a
 clock at its own `fps`, up to the host's `frameRate`, and the clock runs only while something on
 screen reads `time` -- the tree, or a Canvas's drawing -- so a player's bars
 cost nothing while nothing plays. A Canvas whose drawing doesn't read `time`
-is not painted again by the clock.
+is not painted again by the clock. One that does is drawn once a
+frame, whatever else the frame changed.
 
 A `let` is kept until something it was made from changes: a state, a source,
 `time`, or the tile and the wall clock, which any change has asked again. A
