@@ -5,12 +5,12 @@ widget "ternimal" {
   minSize: 3x3
   padding: 0
 
-  // Ternimal itself has no pacman package (AUR only), so the tile builds it on
-  // first run (see installScript); every package the widget's commands need is
+  // The creature is ternimal by Philipp Emanuel Weidmann (github.com/p-e-w/ternimal, GPL-3.0).
+  // It has no pacman package (AUR only), so the install button builds it (see installScript); every package the widget's commands need is
   // declared here (build tools plus the commands used by sources/scripts).
   requires { pacman: ["bash", "coreutils", "curl", "findutils", "grep", "rust", "sed", "tar", "util-linux"] }
 
-  meta { owl: 10; description: "Live ternimal creature on your home screen — tap to play, pauses in battery saver, save the running creature by name and load it back later; builds ternimal on first run (no pacman package)"; version: "1.21"; license: "MIT"; category: "dev" }
+  meta { owl: 10; description: "A living creature of colored light swimming in a terminal, drawn by ternimal: tap to play, shuffle its shape and colors, save it by name and load it back"; version: "1.21.1"; license: "MIT"; category: "fun" }
 
   source now = clock every 1s
   // "yes" only for a ternimal this widget built itself: the marker file
@@ -19,24 +19,28 @@ widget "ternimal" {
   // segments setting master dropped, and 3-number thickness groups
   // instead of master's 4). Any other /usr/bin/ternimal is rebuilt once
   // so the settings here always match the binary that runs.
-  source ternimalBin = cmd("test -x /usr/bin/ternimal && grep -qx e7953b4f80e514899e0920f0e36bb3141b685122 ~/.cache/ternimal-build 2>/dev/null && echo yes || echo no") every 10s
+  // Looked for until it is there, then no more.
+  state ternimalReady = false
+  source ternimalBin = cmd(ternimalReady ? null : "test -x /usr/bin/ternimal && grep -qx e7953b4f80e514899e0920f0e36bb3141b685122 ~/.cache/ternimal-build 2>/dev/null && echo yes || echo no") every 10s
   source installLog = file("~/.cache/ternimal-install.log")
   source modes = android.modes
   // Save writes the running command to ~/.cache/ternimal-saves/<name>.cmd
   // (named in settings; a blank name gets a time stamp); savesRaw lists
   // the saved commands newest first for the Load list in settings. They
   // survive this tile being paused or the phone restarting.
-  source savesRaw = cmd("mkdir -p ~/.cache/ternimal-saves; find ~/.cache/ternimal-saves -maxdepth 1 -type f -regextype posix-extended -regex '.*/[A-Za-z0-9][A-Za-z0-9._-]*\\.cmd' -printf '%T@ %f\\n' | sort -k1,1nr") every 10s
+  // Read when settings open and after a save or delete, not on a timer.
+  state savesRead = 0
+  state savesAt = 0
+  source savesRaw = cmd(savesRead == 0 ? null : "mkdir -p ~/.cache/ternimal-saves; find ~/.cache/ternimal-saves -maxdepth 1 -type f -regextype posix-extended -regex '.*/[A-Za-z0-9][A-Za-z0-9._-]*\\.cmd' -printf '%T@ %f\\n' | sort -k1,1nr; : ${int(savesRead)}") every 1h
 
-  let ternimalReady = ternimalBin == "yes"
+  // the install button was tapped and the build is not done yet
+  state building = false
   let saves = lines(savesRaw ?? "").filter(line => len(words(line)) == 2).map(line => { at: num(words(line)[0], 0); name: sub(words(line)[1], 0, len(words(line)[1]) - 4) })
   let lastLogLine = last(lines(installLog ?? "")) ?? ""
   let installScript = """
     exec 9>/tmp/ternimal-install.lock
     flock -n 9 || exit 0
     set -e
-    echo "installing ternimal: rust toolchain (one-time)..."
-    pacman -S --needed --noconfirm curl rust tar || pacman -Syu --needed --noconfirm curl rust tar
     echo "installing ternimal: downloading master e7953b4 (sha256 checked)..."
     d=$(mktemp -d)
     curl -fsSL -o "$d/ternimal.tar.gz" https://github.com/p-e-w/ternimal/archive/e7953b4f80e514899e0920f0e36bb3141b685122.tar.gz
@@ -101,7 +105,7 @@ widget "ternimal" {
   state loadedSave = ""
   // Concrete seed for runs whose setting says "Default" (seed 0): chosen
   // fresh whenever a run starts, so a saved run's seed is always known
-  // and its creature can be replayed on Load (see saveCmd/loadScript).
+  // and its creature can be replayed on Load (see loadScript).
   state runSeed = 1 + random(999999)
   // Snapshot of the exact script the live Terminal is running, taken
   // whenever a run (re)starts (play, Done, shuffle, reset — see the
@@ -116,7 +120,7 @@ widget "ternimal" {
   // A run has been snapshotted (so there is a running command to save).
   let currentReady = activeScript != ""
   // Name typed for the next save (in settings); a blank name gets a
-  // time stamp instead (see saveCmd).
+  // time stamp instead (see the save button).
   state saveName = "" persist
   let loadedExists = any(saves, s => s.name == loadedSave)
   let saverOn = modes.saver == true
@@ -262,12 +266,17 @@ widget "ternimal" {
   // Terminal is running, from activeScript — the snapshot taken when
   // this run started, whether it came from shuffle or the sliders.
   // Loading it simply runs that command again, giving that specific
-  // creature (same seed and settings) from the start.
-  let saveCmd = "mkdir -p \"$HOME/.cache/ternimal-saves\"; n=$(printf '%s' ${sh(saveName)} | tr -c 'A-Za-z0-9._-' '_' | sed 's/^[._-]*//;s/[._-]*$//;s/__*/_/g' | cut -c1-40); if [ -z \"$n\" ]; then n=\"frame-$(date +%Y%m%d-%H%M%S)\"; fi; printf '%s' ${sh(activeScript != "" ? activeScript : liveScript)} > \"$HOME/.cache/ternimal-saves/$n.cmd\""
+  // creature (same seed and settings) from the start. The command sits in
+  // run(...) itself: the store's check can't follow it through a let.
   // Load: run the saved command (<name>.cmd) again — that specific
   // creature, same seed and settings, from the start. A save from an
   // older version that only has a frame (.ansi, no .cmd) just shows it.
   let loadScript = "if [ -f \"$HOME/.cache/ternimal-saves/${loadedSave}.cmd\" ]; then eval \"$(cat \"$HOME/.cache/ternimal-saves/${loadedSave}.cmd\")\"; elif [ -f \"$HOME/.cache/ternimal-saves/${loadedSave}.ansi\" ]; then cat \"$HOME/.cache/ternimal-saves/${loadedSave}.ansi\"; sleep infinity; else sleep infinity; fi"
+
+  at savesAt {
+    savesRead = savesRead + 1
+    savesAt = 0
+  }
 
   at restartAt {
     terminalStopped = false
@@ -280,15 +289,12 @@ widget "ternimal" {
     activeScript = liveScript
   }
 
-  // First run (and retries while it is missing): build ternimal in the
-  // background. The script holds a lock, so retries never run two installs
-  // at once, and setsid detaches it past run()'s 30s stop.
-  when ternimalBin == "no" {
-    run(installCmd)
-  }
-
-  every 2m {
-    if ternimalBin == "no" { run(installCmd) }
+  // The install button builds ternimal in the background. The script holds a
+  // lock, so two taps never run two installs at once, and setsid detaches it
+  // past run()'s 30s stop.
+  when ternimalBin == "yes" {
+    ternimalReady = true
+    building = false
   }
 
   Box {
@@ -321,13 +327,13 @@ widget "ternimal" {
         justify: center
         padding: 16
         gap: 6
-        Text { text: ternimalBin == null ? "ternimal…" : "installing ternimal"; style: title; align: center }
-        Text { text: ternimalBin == null ? "checking…" : "First run: building ternimal from source (one-time, needs Rust)."; style: small; color: muted; align: center }
-        if lastLogLine != "" {
+        Text { text: ternimalBin == null ? "ternimal…" : building ? "installing ternimal" : "ternimal"; style: title; align: center }
+        Text { text: ternimalBin == null ? "checking…" : building ? "building it from source, once" : "it has no package, so it is built from source once"; style: small; color: muted; align: center }
+        if building && lastLogLine != "" {
           Text { text: lastLogLine; style: small; color: muted; align: center }
         }
         if ternimalBin == "no" {
-          Button { text: "install ternimal"; color: accent; onTap: run(installCmd) }
+          Button { text: building ? "try again" : "install ternimal"; color: accent; onTap: { building = true; run(installCmd) } }
         }
       }
     }
@@ -538,6 +544,7 @@ widget "ternimal" {
               draftAutoSize = true
               draftTrueColor = true
             }
+            savesRead = savesRead + 1
             screen()
           }
           Canvas {
@@ -633,12 +640,15 @@ widget "ternimal" {
         text: currentReady && !showingSaved ? "save running creature" : "play ternimal first"
         color: currentReady && !showingSaved ? accent : muted
         onTap: {
-          if currentReady && !showingSaved { run(saveCmd) }
+          if currentReady && !showingSaved {
+            run("mkdir -p \"$HOME/.cache/ternimal-saves\"; n=$(printf '%s' ${sh(saveName)} | tr -c 'A-Za-z0-9._-' '_' | sed 's/^[._-]*//;s/[._-]*$//;s/__*/_/g' | cut -c1-40); if [ -z \"$n\" ]; then n=\"frame-$(date +%Y%m%d-%H%M%S)\"; fi; printf '%s' ${sh(activeScript != "" ? activeScript : liveScript)} > \"$HOME/.cache/ternimal-saves/$n.cmd\"")
+            savesAt = (now ?? 0) + 2
+          }
         }
       }
       Text { text: "Letters, digits and ._- are kept in the name; anything else becomes _. Saving stores the exact command running that creature; loading runs that command again."; style: small; color: muted }
       if len(saves) == 0 {
-        Text { text: "no saved frames yet"; style: small; color: muted }
+        Text { text: "no saved creatures yet"; style: small; color: muted }
       } else {
         for s in saves key s.name {
           Row {
@@ -669,6 +679,7 @@ widget "ternimal" {
               color: muted
               onTap: {
                 if s.name == loadedSave { showingSaved = false }
+                savesAt = (now ?? 0) + 2
                 run("n=$(printf '%s' ${sh(s.name)} | tr -c 'A-Za-z0-9._-' '_' | sed 's/^[._-]*//;s/[._-]*$//;s/__*/_/g' | cut -c1-40); rm -f -- \"$HOME/.cache/ternimal-saves/$n.ansi\" \"$HOME/.cache/ternimal-saves/$n.meta\" \"$HOME/.cache/ternimal-saves/$n.cmd\"")
               }
             }
