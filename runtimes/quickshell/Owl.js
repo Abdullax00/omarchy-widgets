@@ -29,6 +29,12 @@
 
 var owl = (function() {
 
+// Before their first use, or Qt warns of each one inside a function.
+// The name a widget reads its strings { } by: str.feels.
+var STRINGS = "str"
+var clockRead = false
+var COLOR_PROPS = ["color", "background", "borderColor", "track", "tint", "fallback"]
+
 // ------------------------------------------------------------------ values
 
 function Col(theme, argb, alpha) {
@@ -3990,8 +3996,6 @@ var SMS_SEND_COMMAND = "send text messages when you tap"
 var RTL_LANGUAGES = ["ar", "fa", "he", "ur", "ps", "sd", "ug", "yi", "dv", "ckb"]
 // What a frame's dt is at most, as on the launcher: after a pause nothing jumps.
 var MAX_FRAME_DT = 0.1
-// The name a widget reads its strings { } by: str.feels.
-var STRINGS = "str"
 
 // A pin: value as 64 lowercase hex digits, without openssl's colons or spaces; null if it isn't a SHA-256.
 function normalizePin(pin) {
@@ -6057,9 +6061,9 @@ function formatError(src, e) {
 // and drives the instance with setSource(), frame() and the handlers that
 // render() hands out.
 
-// Among the tile's names a let read: the wall clock. parseTime of a time without a date is today's.
+// Among the tile's names a let read: the wall clock. parseTime of a time without a date is today's, which sets
+// `clockRead`.
 var CLOCK = " clock"
-var clockRead = false
 
 // What working something out read: the globals, by slot, the tile's names, and whether `time`. Lists, not
 // objects keyed by slot: Qt's engine keeps an object's number keys as an array as long as the highest, so noting
@@ -6878,8 +6882,6 @@ function trimRows(s) {
 
 function envLets(env, evs) { return env.lets(evs) }
 
-var COLOR_PROPS = ["color", "background", "borderColor", "track", "tint", "fallback"]
-
 // A value for QML: Maps become objects, colors their #aarrggbb text.
 function plain(v) {
   if (v === null || v === undefined) return null
@@ -6970,7 +6972,8 @@ return {
   CompileError: CompileError, WidgetError: WidgetError, Col: Col, Gradient: Gradient, Fn: Fn, show: show,
   text: text, num: num, parseJson: parseJson, toJson: toJson, fromJson: fromJson, themeFromToml: themeFromToml,
   setWeekStart: setWeekStart, setZoneReader: setZoneReader, hex8: hex8, argb: argb, fmtTime: fmtTime,
-  fixed: fixed, numText: numText, run: run, Env: Env
+  fixed: fixed, numText: numText, run: run, Env: Env,
+  LEVEL: LEVEL, TWO: TWO, isLetterOrDigit: isLetterOrDigit
 }
 
 })()
@@ -7001,6 +7004,10 @@ var fixed = owl.fixed
 var numText = owl.numText
 var run = owl.run
 var Env = owl.Env
+// For the Omarchy plugin: its store's check of a widget's level, and a share link's code made short.
+var LEVEL = owl.LEVEL
+var TWO = owl.TWO
+var isLetterOrDigit = owl.isLetterOrDigit
 
 // QML's JS engine has no `module`; node does, and the tests use it.
 if (typeof module !== "undefined" && module.exports) module.exports = owl
