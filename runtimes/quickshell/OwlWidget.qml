@@ -65,6 +65,8 @@ Item {
   // Bumped by every render, whether or not the tree changed: a Canvas whose node
   // was kept still asks its drawing again, which may read what did change.
   property int renders: 0
+  // A render's tree is being put on screen; `renders` follows.
+  property bool rendering: false
   // The globals the Canvases' drawings read (slot -> true), added to by each
   // OwlCanvas; with the tree's own, what a change has to touch to be drawn.
   property var drawReads: ({})
@@ -274,12 +276,17 @@ Item {
   function render() {
     if (!root.instance) return
     root.renderAll = false
-    var tree = root.share(root.tree, root.instance.render(false))
-    if (tree !== root.tree) root.tree = tree
-    root.fps = root.instance.frameRate() || 0
-    if (root.screenOpen) {
-      var screen = root.share(root.screenTree, root.instance.render(true))
-      if (screen !== root.screenTree) root.screenTree = screen
+    root.rendering = true
+    try {
+      var tree = root.share(root.tree, root.instance.render(false))
+      if (tree !== root.tree) root.tree = tree
+      root.fps = root.instance.frameRate() || 0
+      if (root.screenOpen) {
+        var screen = root.share(root.screenTree, root.instance.render(true))
+        if (screen !== root.screenTree) root.screenTree = screen
+      }
+    } finally {
+      root.rendering = false
     }
     root.renders++
   }
@@ -601,8 +608,11 @@ Item {
     renderLater.stop()
     if (owed) owed = root.renderOwed()
     if (owed || (root.tree && root.tree.readsTime)) root.render()
-    else root.fps = root.instance.frameRate() || 0
-    root.frame++
+    else {
+      // A render has every Canvas look again by itself.
+      root.fps = root.instance.frameRate() || 0
+      root.frame++
+    }
   }
 
   // ------------------------------------------------------------ actions
