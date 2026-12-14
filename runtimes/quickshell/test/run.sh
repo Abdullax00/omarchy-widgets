@@ -123,6 +123,9 @@ done
 node "$here/replay.js" "$owl" --steps 400 "$here/lets.owl" || failed=1
 node "$here/replay.js" "$owl" "$here/edge.owl" "${widgets[@]}" || failed=1
 
+# What a frame may cost, which the jar, that draws nothing itself, can't be asked.
+node "$here/limits.js" "$owl" || failed=1
+
 # Accepted and rejected alike, with the same message at the same place.
 mine=$(node -e '
   const fs = require("fs"), Module = require("module")
