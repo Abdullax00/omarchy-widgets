@@ -1,5 +1,5 @@
 widget "betta" {
-  meta { owl: 23; description: "A pixel plakat betta to look after: watch it grow in its egg, hatch and grow up"; version: "2.0"; license: "MIT"; category: "fun" }
+  meta { owl: 23; description: "A pixel plakat betta to look after: watch it grow in its egg, hatch and grow up"; version: "2.0.1"; license: "MIT"; category: "fun" }
   fps: time >= tapAt && time - tapAt < 5 ? 30 : air < 10 ? 15 : modes.saver ? 4 : 8
   source modes = android.modes
   source now = clock every 1s
@@ -532,7 +532,7 @@ widget "betta" {
       align: center
       maxLines: 1
       // A 2-column tile fits about 16 letters.
-      text: cols != null && cols < 3 ?
+      text: tileWidth != null && tileWidth < 170 ?
         (stage == "empty" ? str.emptyShort
         : dead ? str.deadShort
         : stage == "egg" ? "${str.egg} · ${eta}"
