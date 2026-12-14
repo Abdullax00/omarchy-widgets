@@ -1,5 +1,5 @@
-widget "polaroid pair" {
-  meta { owl: 31; description: "Two overlapping polaroid-style photos"; version: "1.0"; license: "MIT"; category: "home" }
+widget "taped photos" {
+  meta { owl: 31; description: "Two of your photos as overlapping instant prints, taped to a dark board; a tap picks others"; version: "1.1"; license: "MIT"; category: "home" }
   requires { pacman: [] }
 
   size: 3x2
@@ -9,6 +9,10 @@ widget "polaroid pair" {
 
   state photos = [] persist
   state chosen = []
+  strings {
+    en { hint: "tap to pick photos" }
+    de { hint: "tippen, um Fotos zu wählen" }
+  }
   // Keep the board details and card proportions responsive to the tile size.
   let factor = min((tileWidth ?? 360) / 360, (tileHeight ?? 300) / 300)
   let visiblePhotos = photos.filter(photo => photo != null)
@@ -39,6 +43,8 @@ widget "polaroid pair" {
           clip: true
           if i < len(visiblePhotos) {
             Image { src: visiblePhotos[i]; fit: cover; fill: true }
+          } else if len(visiblePhotos) == 0 && i == 1 {
+            Box { fill: true; align: center; padding: 8 * factor; Text { text: str.hint; align: center; fontSize: max(10, 14 * factor); color: "#d8d2c2" } }
           }
         }
       }
