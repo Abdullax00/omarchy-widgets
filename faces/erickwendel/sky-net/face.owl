@@ -1,5 +1,5 @@
 face "sky.net" {
-  meta { description: "Live aircraft on a 3D globe: zoom from the planet to your street, tap a plane for its route. Works offline from saved planes and maps; light on battery, it animates only while on screen."; version: "1.2"; license: "MIT"; category: "world"; owl: 29 }
+  meta { description: "Live aircraft on a 3D globe: zoom from the planet to your street, tap a plane for its route. Works offline from saved planes and maps; light on battery, it animates only while on screen."; version: "1.2.1"; license: "MIT"; category: "world"; owl: 29 }
 
   requires { pacman: ["curl", "jq"] }
 
@@ -1215,6 +1215,9 @@ face "sky.net" {
           if c.k == "p" {
             circle(q.x, q.y, 2, fill: alpha(foreground, 0.6))
           }
+          // On a patch of the background, so names read on a light theme's shaded globe too.
+          let cw = len(c.name) * (c.k == "n" ? 6.6 : 6) + 6
+          rect(c.k == "p" ? q.x + 4 : q.x - cw / 2, q.y - 7, cw, 14, radius: 3, fill: alpha(background, 0.6))
           text(c.name, c.k == "p" ? q.x + 6 : q.x, q.y, size: c.k == "n" ? 11 : 10, color: alpha(foreground, c.k == "n" ? 0.7 : c.k == "t" ? 0.42 : 0.6), font: mono, align: c.k == "p" ? "start" : "center")
         }
       }
