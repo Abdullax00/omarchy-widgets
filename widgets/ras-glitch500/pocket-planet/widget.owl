@@ -2,14 +2,14 @@ widget "pocket planet" {
   meta {
     owl: 22
     description: "The solar system in your pocket: Mercury to Pluto, each a turning textured world. Drag to spin one, tap to travel to the next"
-    version: "2.0"
+    version: "2.0.1"
     license: "MIT"
     category: "fun"
   }
   size: 4x4
   minSize: 3x3
   padding: 0
-  fps: modes.saver ? 12 : 24
+  fps: modes.saver ? 10 : 20
   source modes = android.modes
 
   // The worlds: an equirectangular texture each, with their own tint, tilt and moons.
@@ -46,7 +46,7 @@ widget "pocket planet" {
       moons: [],
     },
     {
-      name: "TERRA",
+      name: "EARTH",
       sub: "ocean world · 1 moon",
       tex: terra,
       glow: cyan,
@@ -56,7 +56,7 @@ widget "pocket planet" {
       moons: [{r: 0.72, speed: 21, size: 0.085, phase: 2.2}],
     },
     {
-      name: "ARES",
+      name: "MARS",
       sub: "desert world · 2 moons",
       tex: ares,
       glow: orange,
@@ -70,7 +70,7 @@ widget "pocket planet" {
     },
     {
       name: "JUPITER",
-      sub: "gas giant · 4 moons",
+      sub: "gas giant · 4 big moons",
       tex: jupiter,
       glow: orange,
       tilt: [7, 3],
@@ -85,7 +85,7 @@ widget "pocket planet" {
     },
     {
       name: "SATURN",
-      sub: "ringed giant · 1 moon",
+      sub: "ringed giant · moon Titan",
       tex: saturn,
       glow: yellow,
       tilt: [22, 6],
@@ -108,7 +108,7 @@ widget "pocket planet" {
     },
     {
       name: "NEPTUNE",
-      sub: "ice giant · 1 moon",
+      sub: "ice giant · moon Triton",
       tex: neptune,
       glow: blue,
       tilt: [16, 8],
@@ -118,7 +118,7 @@ widget "pocket planet" {
     },
     {
       name: "PLUTO",
-      sub: "dwarf planet · 1 moon",
+      sub: "dwarf planet · moon Charon",
       tex: pluto,
       glow: purple,
       tilt: [24, 14],
