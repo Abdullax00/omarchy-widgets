@@ -1,8 +1,8 @@
-widget "погода" {
+widget "pixel skyline" {
   size: 6x4
   minSize: 3x2
   padding: 0
-  meta { owl: 21; description: "Пиксельная сцена погоды: город, луна в фазе, осадки; тап на рекламный баннер переключает информацию о погоде; прогноз по часам и дням, выбор города; ru/en."; version: "2.22"; license: "MIT" }
+  meta { owl: 21; description: "Your city's weather as a pixel-art skyline: sun, moon phase, rain and snow over the houses, the numbers on a billboard you tap through, and an hourly and 7-day forecast. English and Russian."; version: "2.23"; license: "MIT"; category: "world" }
 
   // Тексты интерфейса: ru — при русском языке системы, en — при любом другом (fallback строк).
   strings {
@@ -127,7 +127,8 @@ widget "погода" {
   let hr = wx.out.hourly
   let dl = wx.out.daily
   // Первый час прогноза не раньше текущего: час уже начался.
-  let hStart = max(0, count(hr.time, t => parseTime(t) < now) - 1)
+  // Часы приходят по времени города, без пояса: читаем их как UTC и вычитаем сдвиг города, а не телефона.
+  let hStart = max(0, count(hr.time, t => parseTime("${t}:00Z") - num(wx.out.utc_offset_seconds, 0) <= now) - 1)
   let sunrise = fmtTime(parseTime(dl.sunrise[0]), "HH:mm")
   let sunset = fmtTime(parseTime(dl.sunset[0]), "HH:mm")
   // Доля синодического месяца от новолуния 2000-01-06 18:14 UTC: 0 — новолуние, 0.5 — полнолуние.
@@ -147,7 +148,7 @@ widget "погода" {
   // Прозрачность плитки в процентах поверх общего стекла темы; 90 — предел, чтобы плитка не исчезла совсем.
   state fade = 0 persist
 
-  fps: modes.saver ? 8 : flyU != null ? 30 : wet || snowy ? 30 : 15
+  fps: modes.saver ? 8 : flyU != null ? 30 : wet || snowy ? 20 : 10
 
   every frame {
     if flyU != null {
