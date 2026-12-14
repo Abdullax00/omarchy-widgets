@@ -81,6 +81,10 @@ made-up changes (`test/replay.js`), where the `let`s kept between them must give
 what working them all out again does. CI runs it on every change to
 this folder or to the jar.
 
+`test/bench.sh <commit>` says how fast the working tree draws every store widget
+and face against that commit, in Quickshell itself, offscreen, and whether the
+pictures are the same.
+
 The renderer follows the launcher's (`widgets/render/Render.kt` in
 omarchy-proot): Compose's Row and Column measure order and weights, its
 monospace text with Android's line spacing, its default sizes, a 69 dp cell.
