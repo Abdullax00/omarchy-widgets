@@ -504,6 +504,14 @@
         "description": "Upcoming events from one or more Google calendars (or any iCal link). Tap for the full agenda, quick add (\"dentist friday at 3pm\") and settings: calendars, colors, days ahead"
       }
     },
+    "ciugiu/bus-board": {
+      "name": "papan bus",
+      "description": "Bus, trem, atau kereta berikutnya, langsung, dan apakah harus lari: hingga empat halte dengan jalurmu, di mana pun Transitous punya jadwal terbuka. Ketuk ubin untuk mengaturnya",
+      "source": {
+        "name": "bus board",
+        "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "daftar anime",
       "description": "Daftar anime yang ingin dan sedang kamu tonton, dengan progres episode dan gambar sampul, dari profil publik MyAnimeList atau AniList",
@@ -2392,6 +2400,14 @@
         "description": "Trendyol Süper Lig table, live scores and fixtures; tap for the full table and the week's matches."
       }
     },
+    "pasqone/betta": {
+      "name": "cupang",
+      "description": "Cupang plakat piksel untuk dirawat: lihat ia tumbuh di dalam telur, menetas, lalu dewasa",
+      "source": {
+        "name": "betta",
+        "description": "A pixel plakat betta to look after: watch it grow in its egg, hatch and grow up"
+      }
+    },
     "paulnero/frequent-apps": {
       "name": "aplikasi sering dipakai",
       "description": "Buka aplikasi yang paling sering kamu pakai dari kisi di layar utama yang menyesuaikan ukuran ubin.",
@@ -2574,6 +2590,14 @@
       "source": {
         "name": "notes",
         "description": "Tasks, notes and meeting notes kept as text files, with optional two-way Google Drive sync"
+      }
+    },
+    "ras-glitch500/pocket-planet": {
+      "name": "planet saku",
+      "description": "Tata surya di sakumu: Merkurius sampai Pluto, masing-masing dunia bertekstur yang berputar. Seret untuk memutar, ketuk untuk pergi ke planet berikutnya",
+      "source": {
+        "name": "pocket planet",
+        "description": "The solar system in your pocket: Mercury to Pluto, each a turning textured world. Drag to spin one, tap to travel to the next"
       }
     },
     "ras-glitch500/stopwatch": {
@@ -3592,6 +3616,14 @@
         "description": "United Rugby Championship: your starred teams (or the top 5) and the current round in a time zone you pick; tap for the full table."
       }
     },
+    "travonted/ai-papers": {
+      "name": "makalah ai",
+      "description": "Makalah arXiv terbaru tentang AI/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), termasuk yang terdaftar silang. Ketuk untuk daftar lengkap dengan abstrak dan tautan PDF",
+      "source": {
+        "name": "ai papers",
+        "description": "Latest arXiv papers in AI/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), including cross-listed papers. Tap for the full list with abstracts and PDF links"
+      }
+    },
     "travonted/apod": {
       "name": "foto nasa hari ini",
       "description": "Gambar hari ini dari NASA: geser foto-foto seminggu terakhir di ubin, ketuk untuk tampilan layar penuh dengan cerita di balik masing-masing.",
@@ -4288,6 +4320,14 @@
       "source": {
         "name": "widget control center",
         "description": "Widgets and apps taken off home wait here and go back to any page with one tap. Add the launcher's examples from here too, and delete what you don't want for good."
+      }
+    },
+    "khurramrizvi/star-siege": {
+      "name": "pengepungan bintang",
+      "description": "Game tembak retro melawan kawanan alien dengan 56 pesawat yang bisa dibuka, hangar 3D berputar, bos acak tiap 10 gelombang, 5 senjata, kombo, dan 3 tingkat kesulitan",
+      "source": {
+        "name": "star siege",
+        "description": "Retro alien swarm shooter with 56 unlockable spaceships, a 3D spinning hangar showcase, randomized boss fights every 10 waves, 5 weapons, combos and 3 difficulties"
       }
     },
     "kkoder-cyclone/dispatcher": {

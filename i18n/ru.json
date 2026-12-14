@@ -504,6 +504,14 @@
         "description": "Upcoming events from one or more Google calendars (or any iCal link). Tap for the full agenda, quick add (\"dentist friday at 3pm\") and settings: calendars, colors, days ahead"
       }
     },
+    "ciugiu/bus-board": {
+      "name": "табло автобусов",
+      "description": "Ближайшие автобусы, трамваи и поезда вживую и нужно ли бежать: до четырёх остановок с вашими линиями, везде, где у Transitous есть открытые расписания. Нажмите на плитку для настройки",
+      "source": {
+        "name": "bus board",
+        "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "список аниме",
       "description": "Аниме, которые вы хотите посмотреть и смотрите сейчас: прогресс по сериям и обложки из открытого профиля MyAnimeList или AniList",
@@ -2392,6 +2400,14 @@
         "description": "Trendyol Süper Lig table, live scores and fixtures; tap for the full table and the week's matches."
       }
     },
+    "pasqone/betta": {
+      "name": "петушок",
+      "description": "Пиксельная рыбка-петушок, о которой нужно заботиться: смотрите, как она растёт в икринке, вылупляется и взрослеет",
+      "source": {
+        "name": "betta",
+        "description": "A pixel plakat betta to look after: watch it grow in its egg, hatch and grow up"
+      }
+    },
     "paulnero/frequent-apps": {
       "name": "частые приложения",
       "description": "Запускайте часто используемые приложения с домашнего экрана. Сетка подстраивается под размер плитки.",
@@ -2574,6 +2590,14 @@
       "source": {
         "name": "notes",
         "description": "Tasks, notes and meeting notes kept as text files, with optional two-way Google Drive sync"
+      }
+    },
+    "ras-glitch500/pocket-planet": {
+      "name": "карманная планета",
+      "description": "Солнечная система в кармане: от Меркурия до Плутона, каждый — вращающийся мир с текстурой. Потяните, чтобы раскрутить, нажмите, чтобы лететь к следующему",
+      "source": {
+        "name": "pocket planet",
+        "description": "The solar system in your pocket: Mercury to Pluto, each a turning textured world. Drag to spin one, tap to travel to the next"
       }
     },
     "ras-glitch500/stopwatch": {
@@ -3592,6 +3616,14 @@
         "description": "United Rugby Championship: your starred teams (or the top 5) and the current round in a time zone you pick; tap for the full table."
       }
     },
+    "travonted/ai-papers": {
+      "name": "статьи об ии",
+      "description": "Новые статьи arXiv об ИИ и ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), включая перекрёстные. Нажмите, чтобы открыть весь список с аннотациями и PDF",
+      "source": {
+        "name": "ai papers",
+        "description": "Latest arXiv papers in AI/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), including cross-listed papers. Tap for the full list with abstracts and PDF links"
+      }
+    },
     "travonted/apod": {
       "name": "фото дня nasa",
       "description": "Снимок дня NASA: листайте фото за последнюю неделю прямо на плитке, нажмите для полноэкранного вида с историей каждого.",
@@ -4288,6 +4320,14 @@
       "source": {
         "name": "widget control center",
         "description": "Widgets and apps taken off home wait here and go back to any page with one tap. Add the launcher's examples from here too, and delete what you don't want for good."
+      }
+    },
+    "khurramrizvi/star-siege": {
+      "name": "звёздная осада",
+      "description": "Ретрошутер против роёв пришельцев: 56 открываемых кораблей, вращающийся 3D-ангар, случайные боссы каждые 10 волн, 5 видов оружия, комбо и 3 уровня сложности",
+      "source": {
+        "name": "star siege",
+        "description": "Retro alien swarm shooter with 56 unlockable spaceships, a 3D spinning hangar showcase, randomized boss fights every 10 waves, 5 weapons, combos and 3 difficulties"
       }
     },
     "kkoder-cyclone/dispatcher": {

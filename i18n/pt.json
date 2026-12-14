@@ -504,6 +504,14 @@
         "description": "Upcoming events from one or more Google calendars (or any iCal link). Tap for the full agenda, quick add (\"dentist friday at 3pm\") and settings: calendars, colors, days ahead"
       }
     },
+    "ciugiu/bus-board": {
+      "name": "painel de ônibus",
+      "description": "Seus próximos ônibus, bondes ou trens, ao vivo, e se é preciso correr: até quatro paradas com as suas linhas, onde o Transitous tiver horários abertos. Toque no widget para configurar",
+      "source": {
+        "name": "bus board",
+        "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "lista de animes",
       "description": "Sua lista de animes para ver e o que você está assistindo, com progresso dos episódios e capas, a partir de um perfil público do MyAnimeList ou AniList",
@@ -2392,6 +2400,14 @@
         "description": "Trendyol Süper Lig table, live scores and fixtures; tap for the full table and the week's matches."
       }
     },
+    "pasqone/betta": {
+      "name": "betta",
+      "description": "Um betta plakat em pixels para cuidar: veja-o crescer no ovo, nascer e virar adulto",
+      "source": {
+        "name": "betta",
+        "description": "A pixel plakat betta to look after: watch it grow in its egg, hatch and grow up"
+      }
+    },
     "paulnero/frequent-apps": {
       "name": "apps frequentes",
       "description": "Abra seus apps mais usados a partir de uma grade na tela inicial que se adapta ao tamanho do bloco.",
@@ -2574,6 +2590,14 @@
       "source": {
         "name": "notes",
         "description": "Tasks, notes and meeting notes kept as text files, with optional two-way Google Drive sync"
+      }
+    },
+    "ras-glitch500/pocket-planet": {
+      "name": "planeta de bolso",
+      "description": "O sistema solar no seu bolso: de Mercúrio a Plutão, cada um um mundo com textura que gira. Arraste para girar, toque para viajar ao próximo",
+      "source": {
+        "name": "pocket planet",
+        "description": "The solar system in your pocket: Mercury to Pluto, each a turning textured world. Drag to spin one, tap to travel to the next"
       }
     },
     "ras-glitch500/stopwatch": {
@@ -3592,6 +3616,14 @@
         "description": "United Rugby Championship: your starred teams (or the top 5) and the current round in a time zone you pick; tap for the full table."
       }
     },
+    "travonted/ai-papers": {
+      "name": "artigos de ia",
+      "description": "Artigos mais recentes do arXiv sobre IA/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), inclusive os de listagem cruzada. Toque para ver a lista com resumos e PDFs",
+      "source": {
+        "name": "ai papers",
+        "description": "Latest arXiv papers in AI/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), including cross-listed papers. Tap for the full list with abstracts and PDF links"
+      }
+    },
     "travonted/apod": {
       "name": "foto do dia da nasa",
       "description": "A imagem do dia da NASA: deslize pelas fotos da última semana no bloco e toque para tela cheia com a história por trás de cada uma.",
@@ -4288,6 +4320,14 @@
       "source": {
         "name": "widget control center",
         "description": "Widgets and apps taken off home wait here and go back to any page with one tap. Add the launcher's examples from here too, and delete what you don't want for good."
+      }
+    },
+    "khurramrizvi/star-siege": {
+      "name": "cerco estelar",
+      "description": "Jogo de tiro retrô contra enxames alienígenas com 56 naves desbloqueáveis, hangar 3D giratório, chefes aleatórios a cada 10 ondas, 5 armas, combos e 3 dificuldades",
+      "source": {
+        "name": "star siege",
+        "description": "Retro alien swarm shooter with 56 unlockable spaceships, a 3D spinning hangar showcase, randomized boss fights every 10 waves, 5 weapons, combos and 3 difficulties"
       }
     },
     "kkoder-cyclone/dispatcher": {

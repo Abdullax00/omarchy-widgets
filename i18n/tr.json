@@ -504,6 +504,14 @@
         "description": "Upcoming events from one or more Google calendars (or any iCal link). Tap for the full agenda, quick add (\"dentist friday at 3pm\") and settings: calendars, colors, days ahead"
       }
     },
+    "ciugiu/bus-board": {
+      "name": "otobüs panosu",
+      "description": "Sıradaki otobüs, tramvay veya trenlerin canlı, koşman gerekip gerekmediğiyle: dört durağa kadar, bindiğin hatlarla, Transitous'ta açık tarife olan her yerde. Ayarlamak için kutucuğa dokun",
+      "source": {
+        "name": "bus board",
+        "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "anime listesi",
       "description": "İzlemek istediğin ve izlediğin animeler, bölüm ilerlemesi ve kapak görselleriyle, herkese açık bir MyAnimeList veya AniList profilinden",
@@ -2392,6 +2400,14 @@
         "description": "Trendyol Süper Lig table, live scores and fixtures; tap for the full table and the week's matches."
       }
     },
+    "pasqone/betta": {
+      "name": "beta balığı",
+      "description": "Bakımını üstleneceğin piksel bir plakat beta balığı: yumurtasında gelişmesini, çıkmasını ve büyümesini izle",
+      "source": {
+        "name": "betta",
+        "description": "A pixel plakat betta to look after: watch it grow in its egg, hatch and grow up"
+      }
+    },
     "paulnero/frequent-apps": {
       "name": "sık kullanılan uygulamalar",
       "description": "En çok kullandığın uygulamaları ana ekranda, kutucuk boyutuna uyum sağlayan bir ızgaradan aç.",
@@ -2574,6 +2590,14 @@
       "source": {
         "name": "notes",
         "description": "Tasks, notes and meeting notes kept as text files, with optional two-way Google Drive sync"
+      }
+    },
+    "ras-glitch500/pocket-planet": {
+      "name": "cep gezegeni",
+      "description": "Güneş sistemi cebinde: Merkür'den Plüton'a, her biri dönen dokulu bir dünya. Döndürmek için sürükle, sonrakine gitmek için dokun",
+      "source": {
+        "name": "pocket planet",
+        "description": "The solar system in your pocket: Mercury to Pluto, each a turning textured world. Drag to spin one, tap to travel to the next"
       }
     },
     "ras-glitch500/stopwatch": {
@@ -3592,6 +3616,14 @@
         "description": "United Rugby Championship: your starred teams (or the top 5) and the current round in a time zone you pick; tap for the full table."
       }
     },
+    "travonted/ai-papers": {
+      "name": "yz makaleleri",
+      "description": "arXiv'deki en yeni YZ/ML makaleleri (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), çapraz listelenenler dahil. Özetler ve PDF bağlantılarıyla tam liste için dokun",
+      "source": {
+        "name": "ai papers",
+        "description": "Latest arXiv papers in AI/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), including cross-listed papers. Tap for the full list with abstracts and PDF links"
+      }
+    },
     "travonted/apod": {
       "name": "nasa günün fotoğrafı",
       "description": "NASA'nın günün resmi: karede son haftanın fotoğrafları arasında kaydır, her birinin hikâyesiyle tam ekran görünüm için dokun.",
@@ -4288,6 +4320,14 @@
       "source": {
         "name": "widget control center",
         "description": "Widgets and apps taken off home wait here and go back to any page with one tap. Add the launcher's examples from here too, and delete what you don't want for good."
+      }
+    },
+    "khurramrizvi/star-siege": {
+      "name": "yıldız kuşatması",
+      "description": "Uzaylı sürülerine karşı retro nişancı: açılabilir 56 uzay gemisi, dönen 3D hangar, her 10 dalgada rastgele boss savaşları, 5 silah, kombolar ve 3 zorluk",
+      "source": {
+        "name": "star siege",
+        "description": "Retro alien swarm shooter with 56 unlockable spaceships, a 3D spinning hangar showcase, randomized boss fights every 10 waves, 5 weapons, combos and 3 difficulties"
       }
     },
     "kkoder-cyclone/dispatcher": {

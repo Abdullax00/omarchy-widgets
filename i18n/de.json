@@ -504,6 +504,14 @@
         "description": "Upcoming events from one or more Google calendars (or any iCal link). Tap for the full agenda, quick add (\"dentist friday at 3pm\") and settings: calendars, colors, days ahead"
       }
     },
+    "ciugiu/bus-board": {
+      "name": "bustafel",
+      "description": "Deine nächsten Busse, Trams oder Züge, live, und ob du rennen musst: bis zu vier Haltestellen mit deinen Linien, überall wo Transitous offene Fahrpläne hat. Zum Einrichten auf die Kachel tippen",
+      "source": {
+        "name": "bus board",
+        "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "anime-liste",
       "description": "Deine Anime-Merkliste und was du gerade schaust, mit Folgenfortschritt und Bildern, aus einem öffentlichen MyAnimeList- oder AniList-Profil",
@@ -2392,6 +2400,14 @@
         "description": "Trendyol Süper Lig table, live scores and fixtures; tap for the full table and the week's matches."
       }
     },
+    "pasqone/betta": {
+      "name": "kampffisch",
+      "description": "Ein Plakat-Kampffisch in Pixeln zum Umsorgen: Sieh zu, wie er im Ei wächst, schlüpft und groß wird",
+      "source": {
+        "name": "betta",
+        "description": "A pixel plakat betta to look after: watch it grow in its egg, hatch and grow up"
+      }
+    },
     "paulnero/frequent-apps": {
       "name": "häufige apps",
       "description": "Öffne deine meistgenutzten Apps aus einem Raster auf dem Startbildschirm, das sich der Kachelgröße anpasst.",
@@ -2574,6 +2590,14 @@
       "source": {
         "name": "notes",
         "description": "Tasks, notes and meeting notes kept as text files, with optional two-way Google Drive sync"
+      }
+    },
+    "ras-glitch500/pocket-planet": {
+      "name": "taschenplanet",
+      "description": "Das Sonnensystem für die Tasche: Merkur bis Pluto, jeder eine Welt mit Textur, die sich dreht. Ziehen dreht sie, Tippen reist zur nächsten",
+      "source": {
+        "name": "pocket planet",
+        "description": "The solar system in your pocket: Mercury to Pluto, each a turning textured world. Drag to spin one, tap to travel to the next"
       }
     },
     "ras-glitch500/stopwatch": {
@@ -3592,6 +3616,14 @@
         "description": "United Rugby Championship: your starred teams (or the top 5) and the current round in a time zone you pick; tap for the full table."
       }
     },
+    "travonted/ai-papers": {
+      "name": "ki-paper",
+      "description": "Neueste arXiv-Paper zu KI/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), auch Cross-Listings. Tippe für die ganze Liste mit Abstracts und PDF-Links",
+      "source": {
+        "name": "ai papers",
+        "description": "Latest arXiv papers in AI/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), including cross-listed papers. Tap for the full list with abstracts and PDF links"
+      }
+    },
     "travonted/apod": {
       "name": "nasa-foto des tages",
       "description": "Das Bild des Tages der NASA: Wische durch die Fotos der letzten Woche auf der Kachel, tippe für die Vollbildansicht mit der Geschichte hinter jedem.",
@@ -4288,6 +4320,14 @@
       "source": {
         "name": "widget control center",
         "description": "Widgets and apps taken off home wait here and go back to any page with one tap. Add the launcher's examples from here too, and delete what you don't want for good."
+      }
+    },
+    "khurramrizvi/star-siege": {
+      "name": "sternenbelagerung",
+      "description": "Retro-Shooter gegen Alienschwärme mit 56 freischaltbaren Raumschiffen, drehendem 3D-Hangar, zufälligen Bosskämpfen alle 10 Wellen, 5 Waffen, Combos und 3 Schwierigkeitsgraden",
+      "source": {
+        "name": "star siege",
+        "description": "Retro alien swarm shooter with 56 unlockable spaceships, a 3D spinning hangar showcase, randomized boss fights every 10 waves, 5 weapons, combos and 3 difficulties"
       }
     },
     "kkoder-cyclone/dispatcher": {

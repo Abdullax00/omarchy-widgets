@@ -504,6 +504,14 @@
         "description": "Upcoming events from one or more Google calendars (or any iCal link). Tap for the full agenda, quick add (\"dentist friday at 3pm\") and settings: calendars, colors, days ahead"
       }
     },
+    "ciugiu/bus-board": {
+      "name": "公交看板",
+      "description": "接下来的公交、电车或火车，实时显示，还告诉你要不要跑：最多关注四个站点和你乘坐的线路，凡是 Transitous 有开放时刻表的地方都能用。点按小组件进行设置",
+      "source": {
+        "name": "bus board",
+        "description": "Your next buses, trams or trains, live, and whether to run: follow up to four stops and the lines you take from each, anywhere Transitous has open timetables. Tap the tile to set them up"
+      }
+    },
     "codebyahad/anime-list": {
       "name": "动漫清单",
       "description": "你的待看和在看动漫，带集数进度和封面，来自公开的 MyAnimeList 或 AniList 个人主页",
@@ -2392,6 +2400,14 @@
         "description": "Trendyol Süper Lig table, live scores and fixtures; tap for the full table and the week's matches."
       }
     },
+    "pasqone/betta": {
+      "name": "斗鱼",
+      "description": "一条需要照顾的像素将军斗鱼：看它在卵中发育、孵化、长大",
+      "source": {
+        "name": "betta",
+        "description": "A pixel plakat betta to look after: watch it grow in its egg, hatch and grow up"
+      }
+    },
     "paulnero/frequent-apps": {
       "name": "常用应用",
       "description": "从主屏幕上的网格打开你最常用的应用，网格会根据小部件大小自动调整。",
@@ -2574,6 +2590,14 @@
       "source": {
         "name": "notes",
         "description": "Tasks, notes and meeting notes kept as text files, with optional two-way Google Drive sync"
+      }
+    },
+    "ras-glitch500/pocket-planet": {
+      "name": "口袋行星",
+      "description": "口袋里的太阳系：从水星到冥王星，每颗都是带纹理的旋转世界。拖动让它转动，点按前往下一颗",
+      "source": {
+        "name": "pocket planet",
+        "description": "The solar system in your pocket: Mercury to Pluto, each a turning textured world. Drag to spin one, tap to travel to the next"
       }
     },
     "ras-glitch500/stopwatch": {
@@ -3592,6 +3616,14 @@
         "description": "United Rugby Championship: your starred teams (or the top 5) and the current round in a time zone you pick; tap for the full table."
       }
     },
+    "travonted/ai-papers": {
+      "name": "ai 论文",
+      "description": "arXiv 最新 AI/ML 论文（cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML），包括交叉列出的论文。点按查看带摘要和 PDF 链接的完整列表",
+      "source": {
+        "name": "ai papers",
+        "description": "Latest arXiv papers in AI/ML (cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.MA, cs.IR, cs.RO, stat.ML), including cross-listed papers. Tap for the full list with abstracts and PDF links"
+      }
+    },
     "travonted/apod": {
       "name": "nasa 每日一图",
       "description": "NASA 每日天文图片：在卡片上滑动浏览最近一周的照片，点击全屏查看每张照片背后的故事。",
@@ -4288,6 +4320,14 @@
       "source": {
         "name": "widget control center",
         "description": "Widgets and apps taken off home wait here and go back to any page with one tap. Add the launcher's examples from here too, and delete what you don't want for good."
+      }
+    },
+    "khurramrizvi/star-siege": {
+      "name": "星际围攻",
+      "description": "复古外星虫群射击游戏：56 艘可解锁飞船、旋转 3D 机库、每 10 波一次随机首领战、5 种武器、连击和 3 种难度",
+      "source": {
+        "name": "star siege",
+        "description": "Retro alien swarm shooter with 56 unlockable spaceships, a 3D spinning hangar showcase, randomized boss fights every 10 waves, 5 weapons, combos and 3 difficulties"
       }
     },
     "kkoder-cyclone/dispatcher": {
