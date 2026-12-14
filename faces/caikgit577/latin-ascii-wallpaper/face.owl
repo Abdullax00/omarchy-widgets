@@ -3,7 +3,7 @@ face "latin ascii wallpaper" {
   meta {
     owl: 31
     description: "Spanish ASCII face for the Latin community: 3D spin, Matrix rain, swarm, five palettes, clock, news and an editable photo gallery. Remix images and RSS with your agent."
-    version: "1.9"
+    version: "1.9.1"
     license: "MIT"
     category: "fun"
   }
@@ -17,7 +17,7 @@ face "latin ascii wallpaper" {
   source now = clock every 1m
   // Noticias de videojuegos: Google Noticias (RSS), que sí responde a un cliente como este.
   source news = http("https://news.google.com/rss/search?q=videojuegos&hl=es-419&gl=AR&ceid=AR:es-419", {Accept: "application/rss+xml, application/xml;q=0.9, */*;q=0.8"}) every 15m
-  fps: paused ? 1 : (modes.saver ? 15 : 30)
+  fps: paused ? 1 : (modes.saver ? 10 : 20)
 
   // Cada <item> del feed: título, enlace, fecha y medio. Los textos llegan con entidades HTML.
   let titulares = (matchAll(news ?? "", """(?s)<item>.*?<title>(.*?)</title>.*?<link>(.*?)</link>.*?<pubDate>(.*?)</pubDate>.*?<source[^>]*>(.*?)</source>""") ?? []).map(m => {
@@ -236,15 +236,16 @@ face "latin ascii wallpaper" {
           float g = lumOf(col);
           if (g < 0.12) { return bgFor(ci, g); }
           float gi = g;
-          float lo = 4096.0;
+          // Letras propias de 5x5, de menos a más tinta: . - / v Z A B y una rejilla.
+          float lo = 4.0;
           float hi = 0.0;
-          if (gi > 0.2) { lo = 64.0;   hi = 8.0; }
-          if (gi > 0.3) { lo = 5092.0; hi = 40.0; }
-          if (gi > 0.4) { lo = 1582.0; hi = 1862.0; }
-          if (gi > 0.5) { lo = 5196.0; hi = 2854.0; }
-          if (gi > 0.6) { lo = 6702.0; hi = 1861.0; }
-          if (gi > 0.7) { lo = 2140.0; hi = 1611.0; }
-          if (gi > 0.8) { lo = 3050.0; hi = 1405.0; }
+          if (gi > 0.2) { lo = 6144.0; hi = 1.0; }
+          if (gi > 0.3) { lo = 4161.0; hi = 2080.0; }
+          if (gi > 0.4) { lo = 2372.0; hi = 2245.0; }
+          if (gi > 0.5) { lo = 4191.0; hi = 4000.0; }
+          if (gi > 0.6) { lo = 7729.0; hi = 1863.0; }
+          if (gi > 0.7) { lo = 7727.0; hi = 1989.0; }
+          if (gi > 0.8) { lo = 7871.0; hi = 4055.0; }
           float X = floor(f.x * 4.0 + 2.5);
           float Y = floor(-f.y * 4.0 + 2.5);
           if (X < 0.0 || X > 4.0 || Y < 0.0 || Y > 4.0) { return bgFor(ci, g); }
@@ -272,15 +273,16 @@ face "latin ascii wallpaper" {
 
         // Letra 5x5 de densidad gi, en f (-1..1); 1 si el punto está encendido.
         float glyph(float gi, float2 f) {
-          float lo = 4096.0;
+          // Letras propias de 5x5, de menos a más tinta: . - / v Z A B y una rejilla.
+          float lo = 4.0;
           float hi = 0.0;
-          if (gi > 0.2) { lo = 64.0;   hi = 8.0; }
-          if (gi > 0.3) { lo = 5092.0; hi = 40.0; }
-          if (gi > 0.4) { lo = 1582.0; hi = 1862.0; }
-          if (gi > 0.5) { lo = 5196.0; hi = 2854.0; }
-          if (gi > 0.6) { lo = 6702.0; hi = 1861.0; }
-          if (gi > 0.7) { lo = 2140.0; hi = 1611.0; }
-          if (gi > 0.8) { lo = 3050.0; hi = 1405.0; }
+          if (gi > 0.2) { lo = 6144.0; hi = 1.0; }
+          if (gi > 0.3) { lo = 4161.0; hi = 2080.0; }
+          if (gi > 0.4) { lo = 2372.0; hi = 2245.0; }
+          if (gi > 0.5) { lo = 4191.0; hi = 4000.0; }
+          if (gi > 0.6) { lo = 7729.0; hi = 1863.0; }
+          if (gi > 0.7) { lo = 7727.0; hi = 1989.0; }
+          if (gi > 0.8) { lo = 7871.0; hi = 4055.0; }
           float X = floor(f.x * 4.0 + 2.5);
           float Y = floor(-f.y * 4.0 + 2.5);
           if (X < 0.0 || X > 4.0 || Y < 0.0 || Y > 4.0) { return 0.0; }
